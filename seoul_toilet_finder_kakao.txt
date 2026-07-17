@@ -1,0 +1,14 @@
+
+
+장애인 화장실
+지금 개방
+24시간
+기저귀교환대
+
+Kakao 지도 설정 (1회)
+	1	developers.kakao.com → 내 애플리케이션 → PortaDash → 앱 키에서 JavaScript 키 복사
+	2	같은 앱 → 플랫폼 → Web 플랫폼 등록 → 사이트 도메인에 http://localhost:8000 추가
+	3	이 파일을 텍스트 편집기로 열어 아래쪽의 KAKAO_JS_KEY = "cf651f77b9cab4feabdeebcb56afcbda" 안에 키 붙여넣기
+	4	터미널에서: cd ~/Downloads && python3 -m http.server 8000
+	5	브라우저에서 http://localhost:8000/seoul_toilet_finder_kakao.html 열기
+키가 입력되면 이 안내는 자동으로 사라집니다.

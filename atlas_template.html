@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="대한민국 공중화장실 아틀라스 — 전국 시설, 접근성 정보, 현장 검증">
+<meta name="theme-color" content="#0e1a26">
+<meta property="og:title" content="화장실 아틀라스 · Korea Toilet Atlas">
+<meta property="og:description" content="전국 공중화장실 공식 데이터를 한 장의 지도로 — 접근성 정보와 현장 검증">
+<title>화장실 아틀라스 · Korea Toilet Atlas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 42'%3E%3Cpath d='M16 1C7.7 1 1 7.7 1 16c0 10.5 15 25 15 25s15-14.5 15-25C31 7.7 24.3 1 16 1z' fill='%23c9a24b'/%3E%3Ccircle cx='16' cy='15' r='6' fill='%230e1a26'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+:root{
+  --ink:#0e1a26; --ink-2:#22354e; --ink-3:#3c5470;
+  --paper:#f6f1e7; --paper-2:#eee7d7; --paper-3:#e5dcc7;
+  --celadon:#2c8c72; --celadon-deep:#14544a;
+  --coral:#c9412e;
+  --gold:#c9a24b; --gold-deep:#79591b;
+  --line:rgba(14,26,38,.12);
+  --serif:'Gowun Batang', serif;
+  --sans:'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:var(--sans);font-size:14.5px;color:var(--ink);
+  font-feature-settings:'tnum';word-break:keep-all}
+::selection{background:var(--gold);color:var(--ink)}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--paper-3);border-radius:5px;border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+button{font-family:var(--sans)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+.grain::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:200;background:var(--ink);display:flex;align-items:center;justify-content:center;
+  transition:opacity .8s cubic-bezier(.6,.05,.3,1), visibility .8s}
+#intro.gone{opacity:0;visibility:hidden}
+#aurora{position:absolute;inset:0;width:100%;height:100%}
+#introInner{position:relative;text-align:center;color:var(--paper);max-width:680px;padding:0 28px;
+  animation:introRise 1.4s cubic-bezier(.2,.8,.2,1) both .2s}
+@keyframes introRise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+#introKicker{font-size:12.5px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+#introTitle{font-family:var(--serif);font-weight:700;font-size:clamp(38px,6.2vw,64px);line-height:1.14;margin:0}
+#introTitle em{font-style:normal;color:var(--gold)}
+#introSub{font-size:15px;color:rgba(246,241,231,.72);margin:18px 0 34px;line-height:1.7}
+#introStats{display:flex;gap:40px;justify-content:center;margin-bottom:40px}
+#introStats b{display:block;font-family:var(--serif);font-size:30px;color:var(--paper);font-weight:700}
+#introStats span{font-size:12px;letter-spacing:.12em;color:rgba(246,241,231,.6)}
+#enterBtn{position:relative;overflow:hidden;background:var(--paper);color:var(--ink);border:0;border-radius:40px;
+  padding:15px 44px;font-size:15.5px;font-weight:700;cursor:pointer;letter-spacing:.02em;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s}
+#enterBtn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 34px rgba(201,162,75,.35)}
+#enterBtn::after{content:'';position:absolute;top:0;left:-80%;width:60%;height:100%;transform:skewX(-24deg);
+  background:linear-gradient(90deg,transparent,rgba(201,162,75,.45),transparent);animation:sheen 3.2s ease infinite 1.2s}
+@keyframes sheen{0%{left:-80%}55%,100%{left:130%}}
+#introFoot{margin-top:44px;font-size:11.5px;letter-spacing:.06em;color:rgba(246,241,231,.4)}
+.setupCard{background:rgba(246,241,231,.06);border:1px solid rgba(246,241,231,.18);border-radius:14px;
+  padding:20px 24px;text-align:left;font-size:13.5px;line-height:2;backdrop-filter:blur(6px)}
+.setupCard code{background:rgba(246,241,231,.12);padding:2px 7px;border-radius:5px;font-size:12px;word-break:break-all}
+.setupCard h3{margin:0 0 6px;font-family:var(--serif);color:var(--gold)}
+
+/* ---------- app frame ---------- */
+#app{display:flex;height:100%}
+#side{width:430px;min-width:360px;display:flex;flex-direction:column;background:var(--paper);
+  position:relative;z-index:20;box-shadow:4px 0 24px rgba(14,26,38,.14)}
+#maparea{flex:1;position:relative;background:var(--ink-2)}
+#map{width:100%;height:100%;filter:saturate(.92)}
+#mapVignette{position:absolute;inset:0;pointer-events:none;z-index:5;
+  box-shadow:inset 0 0 90px rgba(14,26,38,.28)}
+
+/* ---------- sidebar header ---------- */
+#shead{background:var(--ink);color:var(--paper);padding:20px 22px 16px;position:relative;overflow:hidden}
+#shead::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+#shead::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(120% 140% at 85% -20%, rgba(44,140,114,.35), transparent 55%),
+  radial-gradient(90% 120% at 10% 120%, rgba(201,162,75,.16), transparent 60%)}
+#shead > *{position:relative}
+#logoKicker{font-size:10.5px;letter-spacing:.38em;color:var(--gold);text-transform:uppercase;margin-bottom:5px}
+#shead h1{font-family:var(--serif);font-size:23px;font-weight:700;margin:0;line-height:1.25}
+#scount{font-size:12.5px;color:rgba(246,241,231,.66);margin-top:7px;font-variant-numeric:tabular-nums}
+#scount b{color:var(--gold);font-weight:700}
+
+/* ---------- controls ---------- */
+#controls{padding:14px 18px 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+#qwrap{position:relative}
+#qwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;fill:var(--ink-3);opacity:.55}
+#q{width:100%;padding:10px 12px 10px 36px;border:1.5px solid var(--paper-3);border-radius:11px;font-size:14.5px;
+  background:#fff;color:var(--ink);transition:border-color .25s, box-shadow .25s;font-family:var(--sans)}
+#q:focus{outline:none;border-color:var(--celadon);box-shadow:0 0 0 3px rgba(44,140,114,.14)}
+#q::placeholder{color:#857c66}
+#urgentRow{display:flex;gap:8px;margin-bottom:10px}
+#cardBtn{flex-shrink:0;border:1.5px solid var(--ink-2);border-radius:12px;background:#fff;color:var(--ink-2);
+  padding:0 15px;font-size:13px;font-weight:800;cursor:pointer;transition:all .25s;line-height:1.25}
+#cardBtn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#ecard{position:fixed;inset:0;z-index:300;background:var(--ink);display:none;align-items:center;justify-content:center;padding:22px}
+#ecard.open{display:flex;animation:ecIn .4s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes ecIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+#ecardInner{position:relative;max-width:560px;width:100%;background:var(--paper);border-radius:22px;
+  border:2px solid var(--gold);padding:36px 34px 28px;text-align:center;max-height:92vh;overflow-y:auto;
+  box-shadow:0 20px 80px rgba(0,0,0,.5)}
+#ecardInner .kick{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold-deep);font-weight:700;margin-bottom:14px}
+#ecardInner h2{font-family:var(--serif);font-size:clamp(26px,5.5vw,36px);margin:0 0 18px;line-height:1.3;color:var(--ink)}
+#ecardInner .msg{font-size:16.5px;line-height:1.85;color:var(--ink);text-align:left;
+  background:#fff;border:1px solid var(--paper-3);border-radius:14px;padding:18px 20px}
+#ecardInner .msg b{color:var(--celadon-deep)}
+#ecardInner .en{font-size:12.5px;color:var(--ink-3);margin-top:14px;line-height:1.65;text-align:left}
+#ecName{margin-top:16px;width:100%;border:1.5px solid var(--paper-3);border-radius:10px;padding:9px 12px;
+  font-size:14px;text-align:center;font-family:var(--sans)}
+#ecName:focus{outline:none;border-color:var(--celadon)}
+#ecardInner .foot{margin-top:18px;font-size:11px;color:var(--ink-3);letter-spacing:.05em}
+#ecClose{position:absolute;top:14px;right:16px;border:0;background:none;font-size:20px;color:var(--ink-3);cursor:pointer}
+#ecClose:hover{color:var(--coral)}
+#urgentBtn{flex:1;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;
+  background:linear-gradient(135deg,#c9412e,#a83220);color:#fff;font-size:15.5px;font-weight:800;letter-spacing:.01em;
+  box-shadow:0 4px 16px rgba(201,65,46,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+  display:flex;align-items:center;justify-content:center;gap:9px}
+#urgentBtn:hover{transform:translateY(-1px);box-shadow:0 7px 22px rgba(201,65,46,.45)}
+#urgentBtn.on{background:linear-gradient(135deg,#14544a,#0d3b34);box-shadow:0 4px 16px rgba(20,84,74,.35)}
+#urgentBtn svg{width:19px;height:19px;fill:#fff;flex-shrink:0}
+.walk{color:var(--celadon-deep);font-weight:700}
+.meDot{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;
+  box-shadow:0 0 0 0 rgba(37,99,235,.45);animation:mePulse 2s ease infinite}
+@keyframes mePulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.45)}60%{box-shadow:0 0 0 14px rgba(37,99,235,0)}}
+.featRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.feat{border:1.5px solid var(--paper-3);border-radius:14px;padding:4px 11px;font-size:11.5px;cursor:pointer;
+  background:#fff;color:var(--ink-3);user-select:none;transition:all .2s}
+.feat:hover{border-color:var(--celadon)}
+.feat.on{background:var(--celadon-deep);color:var(--paper);border-color:var(--celadon-deep);font-weight:700}
+.commFeat{margin-top:8px;font-size:11.5px;color:var(--celadon-deep);line-height:1.7}
+.commFeat b{font-family:var(--serif)}
+#fontBtn,#expBtn{position:absolute;top:16px;right:18px;z-index:2;border:1px solid rgba(246,241,231,.3);background:rgba(246,241,231,.1);
+  color:var(--paper);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
+#fontBtn:hover,#expBtn:hover{border-color:var(--gold);color:var(--gold)}
+html.bigfont{font-size:17px}
+html.bigfont .item .nm{white-space:normal}
+#regionRow{display:flex;gap:7px;margin-top:10px}
+.rsel{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:1.5px solid var(--paper-3);border-radius:10px;
+  padding:8px 26px 8px 11px;font-size:12.5px;font-weight:600;color:var(--ink-2);background:#fff;cursor:pointer;
+  font-family:var(--sans);transition:border-color .25s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233c5470'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;background-size:14px;
+  text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.rsel:hover{border-color:var(--celadon)}
+.rsel:focus{outline:none;border-color:var(--celadon);box-shadow:0 0 0 3px rgba(44,140,114,.14)}
+.rsel:disabled{opacity:.45;cursor:default}
+#chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chip{border:1.5px solid var(--paper-3);border-radius:16px;padding:5px 13px;cursor:pointer;background:#fff;
+  font-size:12.5px;font-weight:600;color:var(--ink-2);user-select:none;
+  transition:all .25s cubic-bezier(.2,.8,.2,1)}
+.chip:hover{border-color:var(--celadon);transform:translateY(-1px)}
+.chip.on{background:var(--celadon-deep);color:var(--paper);border-color:var(--celadon-deep);
+  box-shadow:0 4px 12px rgba(20,84,74,.28)}
+
+/* ---------- list ---------- */
+#list{flex:1;overflow-y:auto;background:var(--paper);position:relative}
+.item{padding:14px 18px 13px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;
+  transition:background .2s;
+  animation:itemIn .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*24ms)}
+@keyframes itemIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);
+  transition:width .22s cubic-bezier(.2,.8,.2,1)}
+.item:hover{background:#fffdf6}
+.item:hover::before{width:4px}
+.item.sel{background:#fffdf6}
+.item.sel::before{width:4px;background:var(--celadon)}
+.item .nm{font-family:var(--serif);font-weight:700;font-size:15.5px;color:var(--ink);line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:64px}
+.item .ad{color:var(--ink-3);font-size:12px;margin:3px 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .dist{position:absolute;right:18px;top:14px;color:var(--gold-deep);font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums}
+.sq{display:inline-flex;width:29px;height:29px;border-radius:8px;background:var(--ink-2);
+  align-items:center;justify-content:center;margin-right:5px;transition:transform .2s}
+.item:hover .sq{transform:translateY(-1px)}
+.sq.off{background:var(--paper-3)}
+.sq svg{width:18px;height:18px;fill:var(--paper)}
+.sq.off svg{fill:#b3a98f}
+.sq span{color:var(--paper);font-size:10.5px;font-weight:800;letter-spacing:.02em}
+.sq.off span{color:#b3a98f}
+.openln{font-size:12px;margin-top:8px;color:var(--ink-3);display:flex;align-items:center;gap:7px}
+.st{display:inline-flex;align-items:center;gap:5px;font-weight:700;flex-shrink:0}
+.st .dot{width:7px;height:7px;border-radius:50%}
+.st.o{color:var(--celadon-deep)} .st.o .dot{background:var(--celadon);animation:pulse 2.2s ease infinite}
+.st.c{color:#b23a28} .st.c .dot{background:var(--coral)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(44,140,114,.5)}55%{box-shadow:0 0 0 5px rgba(44,140,114,0)}}
+.item:nth-child(n+21) .st.o .dot{animation:none}
+.tbadge{font-size:10px;border:1.5px solid;border-radius:7px;padding:1px 7px;font-weight:700;flex-shrink:0}
+.tb-pub{color:var(--celadon-deep);border-color:var(--celadon-deep)}
+.tb-open{color:var(--gold-deep);border-color:var(--gold-deep)}
+.tb-tmp{color:var(--ink-3);border-color:var(--ink-3);border-style:dashed}
+#typeChips{display:flex;gap:7px;margin-top:8px}
+#typeChips .chip{font-size:11.5px;padding:4px 11px}
+.moreNote{padding:16px;text-align:center;color:var(--ink-3);font-size:12.5px}
+.emptyNote{padding:44px 30px;text-align:center;color:var(--ink-3)}
+.emptyNote b{font-family:var(--serif);font-size:17px;display:block;color:var(--ink);margin-bottom:8px}
+
+/* ---------- detail card ---------- */
+#card{position:absolute;left:14px;bottom:14px;z-index:30;background:rgba(246,241,231,.94);
+  backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(201,162,75,.35);
+  border-radius:16px;box-shadow:0 8px 40px rgba(14,26,38,.35);padding:18px 20px;max-width:360px;
+  max-height:72%;overflow-y:auto;display:none}
+#card.in{display:block;animation:cardIn .45s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.965)}to{opacity:1;transform:none}}
+#card h2{margin:0 0 8px;font-family:var(--serif);font-size:18px;line-height:1.3;padding-right:22px;padding-bottom:8px;border-bottom:2px solid var(--gold);display:inline-block;max-width:100%;overflow-wrap:break-word}
+#card table{font-size:12.5px;border-spacing:0;width:100%}
+#card td{padding:4px 6px 4px 0;vertical-align:top;border-bottom:1px solid rgba(14,26,38,.07)}
+#card td:first-child{color:var(--ink-3);white-space:nowrap;width:82px}
+#card .x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:17px;cursor:pointer;color:var(--ink-3)}
+#card .x:hover{color:var(--coral)}
+#card a.k{display:inline-block;margin-top:10px;background:#fee500;border-radius:9px;padding:9px 16px;
+  text-decoration:none;color:#191600;font-size:13px;font-weight:700;transition:transform .25s, box-shadow .25s}
+#card a.k:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(201,162,75,.4)}
+.tag{font-size:10.5px;border-radius:9px;padding:2px 8px;color:var(--paper);font-weight:700;letter-spacing:.02em}
+.amrow{margin:10px 0 2px;display:flex;gap:6px;flex-wrap:wrap}
+.am{border:1.5px solid var(--paper-3);border-radius:9px;padding:4px 9px;font-size:11.5px;color:#9a9280;background:#fff}
+.am.yes{border-color:var(--celadon);color:var(--celadon-deep);font-weight:700;background:rgba(44,140,114,.07)}
+.am.no{border-color:rgba(201,65,46,.4);color:var(--coral)}
+.am.unk{border-style:dashed}
+.vbx{margin-top:12px;border-top:1px dashed rgba(14,26,38,.18);padding-top:10px;font-size:12.5px}
+.vbx b{font-family:var(--serif)}
+.vbx button{border:1.5px solid var(--paper-3);border-radius:8px;padding:6px 15px;cursor:pointer;background:#fff;
+  margin-right:7px;margin-top:6px;font-weight:600;transition:all .2s}
+.vbx button:hover{border-color:var(--celadon)}
+.vbx button.sel{background:var(--celadon-deep);color:var(--paper);border-color:var(--celadon-deep)}
+.vdone{color:var(--celadon-deep);margin-top:6px;font-weight:600}
+.dupTag{display:inline-block;font-size:10px;border-radius:8px;padding:1.5px 7px;font-weight:700;
+  background:rgba(201,162,75,.16);color:var(--gold-deep);border:1px solid rgba(201,162,75,.45);margin-left:6px;vertical-align:1px}
+.dupNote{margin-top:10px;font-size:11.5px;color:var(--gold-deep);background:rgba(201,162,75,.1);
+  border:1px dashed rgba(201,162,75,.5);border-radius:8px;padding:7px 10px;line-height:1.55}
+
+/* ---------- map furniture ---------- */
+.cellov{border-radius:50%;color:var(--paper);display:flex;align-items:center;justify-content:center;
+  font-weight:800;cursor:pointer;border:2px solid rgba(246,241,231,.9);font-size:12px;
+  font-variant-numeric:tabular-nums;box-shadow:0 3px 14px rgba(14,26,38,.35);
+  animation:cellIn .45s cubic-bezier(.2,.9,.25,1.2) both;transition:transform .2s}
+.cellov:hover{transform:scale(1.09)}
+@keyframes cellIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+#legend{position:absolute;right:14px;bottom:14px;z-index:25;background:rgba(14,26,38,.82);color:var(--paper);
+  backdrop-filter:blur(10px);border-radius:12px;padding:10px 14px;font-size:11.5px;line-height:2;
+  border:1px solid rgba(246,241,231,.14)}
+#legend img{width:15px;height:20px;vertical-align:-5px;margin-right:6px}
+#legend .lc{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:7px;border:1.5px solid rgba(246,241,231,.8)}
+#sideToggle{display:none}
+@media(max-width:768px){
+  #q{font-size:16px}
+  #side{position:absolute;inset:0;width:100%;min-width:0}
+  #side.hid{display:none}
+  #legend{display:none}
+  #card{bottom:74px;left:10px;right:10px;max-width:none}
+  #sideToggle{display:block;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:60;
+    background:var(--ink);color:var(--paper);border:1px solid rgba(201,162,75,.5);border-radius:22px;
+    padding:11px 26px;font-size:14px;font-weight:700;box-shadow:0 4px 18px rgba(14,26,38,.4);cursor:pointer}
+  #introStats{gap:22px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<div id="intro" class="grain">
+  <canvas id="aurora"></canvas>
+  <div id="introInner">
+    <div id="introKicker">PortaDash Field Atlas</div>
+    <h1 id="introTitle">대한민국<br>화장실 <em>아틀라스</em></h1>
+    <p id="introSub">화장실이 급한 순간은 누구에게나 옵니다 — 어떤 이에게는 매일.<br>장애인·IBD·장루 커뮤니티를 위해, 현장 검증과 함께 만드는 지도입니다.</p>
+    <div id="introStats">
+      <div><b data-n="52197">0</b><span>시설 FACILITIES</span></div>
+      <div><b data-n="25402">0</b><span>장애인 접근 ACCESSIBLE</span></div>
+      <div><b data-n="17">0</b><span>시·도 PROVINCES</span></div>
+    </div>
+    <div id="introAction"><button id="enterBtn">지도 열기 →</button></div>
+    <div id="introFoot">데이터: 행정안전부 공중화장실정보 · 서울열린데이터광장 · Kakao Maps</div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="side">
+    <div id="shead">
+      <button id="fontBtn" title="큰 글씨" aria-label="글자 크기 전환">가+</button>
+      <button id="expBtn" title="확인기록 CSV 내보내기" aria-label="확인기록 내보내기" style="right:70px">⬇</button>
+      <div id="logoKicker">Korea Toilet Atlas</div>
+      <h1>화장실 아틀라스</h1>
+      <div id="scount"></div>
+    </div>
+    <div id="controls">
+      <div id="urgentRow">
+        <button id="urgentBtn"><svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg><span id="urgentLabel">지금 급해요 — 가까운 화장실</span></button>
+        <button id="cardBtn">동행<br>카드</button>
+      </div>
+      <div id="qwrap">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="q" placeholder="이름·주소 검색 · Search">
+      </div>
+      <div id="regionRow">
+        <select id="selSido" class="rsel" aria-label="시·도 선택"><option value="">시·도 전체</option></select>
+        <select id="selSgg" class="rsel" aria-label="시·군·구 선택" disabled><option value="">시·군·구</option></select>
+        <select id="selDong" class="rsel" aria-label="읍·면·동 선택" disabled><option value="">읍·면·동</option></select>
+      </div>
+      <div id="chips">
+        <span class="chip" data-c="accessible"><svg viewBox="0 0 24 24" style="width:12px;height:12px;vertical-align:-1.5px;fill:currentColor;margin-right:3px"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm7 9v-2c-1.54.02-3.09-.75-4.07-1.83l-1.29-1.43c-.17-.19-.38-.34-.61-.45-.01 0-.01-.01-.02-.01H13c-.35-.2-.75-.3-1.19-.26C10.76 5.11 10 6.04 10 7.09V13c0 1.1.9 2 2 2h5v7h2v-7.5c0-1.1-.9-2-2-2h-3v-3.45c1.29 1.07 3.25 1.94 5 1.95zm-6.17 5c-.41 1.16-1.52 2-2.83 2-1.66 0-3-1.34-3-3 0-1.31.84-2.41 2-2.83V10.1c-2.28.46-4 2.48-4 4.9 0 2.76 2.24 5 5 5 2.42 0 4.44-1.72 4.9-4h-2.07z"/></svg>장애인 화장실</span>
+        <span class="chip" data-c="openNow">지금 개방</span>
+        <span class="chip" data-c="h24">24시간</span>
+        <span class="chip" data-c="baby">기저귀교환대</span>
+      </div>
+      <div id="typeChips">
+        <span class="chip tchip" data-t="공중화장실">공중</span>
+        <span class="chip tchip" data-t="개방화장실">개방 (민간)</span>
+        <span class="chip tchip" data-t="간이화장실,이동화장실">간이·이동</span>
+      </div>
+    </div>
+    <div id="list"></div>
+  </div>
+  <div id="maparea">
+    <div id="map"></div>
+    <div id="mapVignette"></div>
+    <div id="legend"></div>
+    <div id="card"></div>
+  </div>
+</div>
+<button id="sideToggle">지도 보기</button>
+
+<div id="ecard" role="dialog" aria-modal="true" aria-label="화장실 동행카드">
+  <div id="ecardInner">
+    <button id="ecClose" aria-label="닫기">✕</button>
+    <div class="kick">Restroom Access Card · 화장실 동행카드</div>
+    <h2>화장실이 급히<br>필요합니다</h2>
+    <div class="msg">
+      저는 겉으로 보이지 않는 <b>의료적 질환</b>(염증성 장질환 <b>IBD</b>, <b>장루</b>, 배뇨·배변 장애 등)이 있어
+      화장실을 <b>지금 바로</b> 사용해야 합니다.<br><br>
+      구매 여부와 관계없이 화장실을 사용할 수 있도록 도와주시면 진심으로 감사하겠습니다.
+      이해해 주시는 마음이 큰 힘이 됩니다.
+    </div>
+    <div class="en">I have an invisible medical condition (IBD, ostomy, or continence disorder) and urgently need
+      to use a restroom. Your kindness in letting me use your facilities — regardless of purchase — is deeply appreciated.</div>
+    <input id="ecName" placeholder="이름 (선택 — 카드에 표시됩니다)" maxlength="20">
+    <div class="foot">화장실 아틀라스 · PortaDash — 이 카드는 의료적 긴급성에 대한 이해를 부탁드리는 안내입니다</div>
+  </div>
+</div>
+
+<script>
+const KAKAO_JS_KEY = "";   // ← JavaScript key
+const P = __DATA__;
+const REG = __REGIONS__;
+// 0lat 1lon 2name 3type 4addr 5hours 6acc 7diaper 8h24 9om 10cm 11md 12fd 13agency 14phone 15bell 16cctv 17mt 18mu 19ft 20sido 21date 22id 23dup(0/1sec/2prim/3sim) 24dupN
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= aurora shader ================= */
+let auroraRAF = null;
+(function(){
+  const cv = document.getElementById('aurora');
+  const gl = cv.getContext('webgl');
+  if (!gl || REDUCED){ cv.style.background = 'radial-gradient(100% 130% at 70% 10%, #1d5c4d 0%, #0e1a26 55%, #0b1420 100%)'; return; }
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision highp float;uniform float t;uniform vec2 r;
+  void main(){
+    vec2 uv=(gl_FragCoord.xy*2.-r)/min(r.x,r.y);
+    vec3 col=vec3(0.045,0.085,0.125);
+    vec2 q=uv;
+    for(float i=1.;i<5.;i++){
+      q.y+=0.14*sin(q.x*i*1.25+t*0.32+i*1.9);
+      q.x+=0.11*cos(q.y*(i+1.)+t*0.24);
+      float d=abs(q.y+sin(q.x*1.8+t*0.18+i*2.2)*0.42);
+      vec3 tint=mix(vec3(0.10,0.40,0.33),vec3(0.78,0.62,0.28),i/5.);
+      tint=mix(tint,vec3(0.80,0.30,0.22),0.35+0.35*sin(i*2.4+t*0.12));
+      col+=tint*0.026/(d+0.05);
+    }
+    col*=smoothstep(1.9,0.45,length(uv*vec2(0.75,1.1)));
+    gl_FragColor=vec4(col,1.);}`;
+  function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+  const pr = gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(pr);gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const uT=gl.getUniformLocation(pr,'t'), uR=gl.getUniformLocation(pr,'r');
+  function size(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio;gl.viewport(0,0,cv.width,cv.height);}
+  size(); addEventListener('resize',size); window.__auroraResize=size;
+  const t0=performance.now();
+  (function loop(){
+    gl.uniform1f(uT,(performance.now()-t0)/1000);
+    gl.uniform2f(uR,cv.width,cv.height);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    auroraRAF=requestAnimationFrame(loop);
+  })();
+})();
+
+/* count-up (values derived live from the dataset) */
+(function(){
+  const stats=[P.length, P.filter(p=>p[6]===1).length, new Set(P.map(p=>p[20])).size];
+  document.querySelectorAll('#introStats b').forEach((el,ix)=>{
+    const n = stats[ix]!==undefined?stats[ix]:+el.dataset.n, t0 = performance.now(), dur = REDUCED?1:1600;
+    (function tick(){
+      const k = Math.min(1,(performance.now()-t0)/dur), e = 1-Math.pow(1-k,3);
+      el.textContent = Math.round(n*e).toLocaleString();
+      if (k<1) requestAnimationFrame(tick);
+    })();
+  });
+})();
+
+/* ================= icons & pins ================= */
+const ICON_WHEEL='M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm7 9v-2c-1.54.02-3.09-.75-4.07-1.83l-1.29-1.43c-.17-.19-.38-.34-.61-.45-.01 0-.01-.01-.02-.01H13c-.35-.2-.75-.3-1.19-.26C10.76 5.11 10 6.04 10 7.09V13c0 1.1.9 2 2 2h5v7h2v-7.5c0-1.1-.9-2-2-2h-3v-3.45c1.29 1.07 3.25 1.94 5 1.95zm-6.17 5c-.41 1.16-1.52 2-2.83 2-1.66 0-3-1.34-3-3 0-1.31.84-2.41 2-2.83V10.1c-2.28.46-4 2.48-4 4.9 0 2.76 2.24 5 5 5 2.42 0 4.44-1.72 4.9-4h-2.07z';
+const ICON_WC='M5.5 22v-7.5H4V9c0-1.1.9-2 2-2h3c1.1 0 2 .9 2 2v5.5H9.5V22h-4zM18 22v-6h3l-2.54-7.63C18.18 7.55 17.42 7 16.56 7h-.12c-.86 0-1.63.55-1.9 1.37L12 16h3v6h3zM7.5 6c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2zm9 0c1.11 0 2-.89 2-2s-.89-2-2-2-2 .89-2 2 .89 2 2 2z';
+const ICON_MAN='M14 7h-4c-1.1 0-2 .9-2 2v6h2v7h4v-7h2V9c0-1.1-.9-2-2-2zm-2-5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z';
+const ICON_WOMAN='M13.94 8.31C13.62 7.52 12.85 7 12 7s-1.62.52-1.94 1.31L7.5 15H10v7h4v-7h2.5l-2.56-6.69zM12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z';
+function pinSvg(color, icon, ring){
+  const rg = ring ? '<circle cx="16" cy="16" r="13.5" fill="none" stroke="#c9a24b" stroke-width="3"/>' : '';
+  const s = '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 32 42">'
+    + '<path d="M16 1C7.7 1 1 7.7 1 16c0 10.5 15 25 15 25s15-14.5 15-25C31 7.7 24.3 1 16 1z" fill="'+color+'" stroke="#f6f1e7" stroke-width="1.5"/>'
+    + rg + '<g transform="translate(6.5,5.5) scale(0.79)"><path d="'+icon+'" fill="#f6f1e7"/></g></svg>';
+  return 'data:image/svg+xml;base64,' + btoa(s);
+}
+
+/* ================= state & filtering ================= */
+let filters={accessible:false,openNow:false,h24:false,baby:false}, query='', selIdx=-1, lastSig='';
+let myLoc=null, urgent=false, meOverlay=null;
+let typeSel=new Set();
+try{ const pf=JSON.parse(localStorage.getItem('ktm_prefs')||'{}');
+  if(pf.filters) filters=Object.assign(filters,pf.filters);
+  if(pf.types) typeSel=new Set(pf.types); }catch(e){}
+if(localStorage.getItem('ktm_font')==='big') document.documentElement.classList.add('bigfont');
+function savePrefs(){ localStorage.setItem('ktm_prefs', JSON.stringify({filters, types:[...typeSel]})); }
+const now=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+function isOpen(p){if(p[8])return 1;if(p[9]<0)return 2;
+  const t=now();return (p[9]<p[10]?(t>=p[9]&&t<p[10]):(t>=p[9]||t<p[10]))?1:0;}
+function pass(p){
+  if(p[23]===1)return false; /* exact duplicate record — collapsed into its primary */
+  if(typeSel.size && !typeSel.has(p[3]))return false;
+  if(filters.accessible&&p[6]!==1)return false;
+  if(filters.baby&&p[7]!==1)return false;
+  if(filters.h24&&!p[8])return false;
+  if(filters.openNow&&isOpen(p)!==1)return false;
+  if(query&&!(p[2]+' '+p[4]).toLowerCase().includes(query.toLowerCase()))return false;
+  return true;}
+function accCell(s){
+  if(s>=.6) return ['#2c8c72','#f6f1e7'];
+  if(s>=.4) return ['#5ea06b','#0e1a26'];
+  if(s>=.25) return ['#c9a24b','#0e1a26'];
+  return ['#c9412e','#f6f1e7'];
+}
+
+/* ================= map ================= */
+let map,imgs,liveOverlays=[],markerByIdx={},pinMode=false,lastLv=-1;
+const PIN_LEVEL=6, MAX_PINS=3500, MAX_LIST=150;
+function gridSize(l){return l>=12?1.0:l>=10?0.4:l>=8?0.12:0.04;}
+function boot(){
+  if(!KAKAO_JS_KEY){
+    document.getElementById('introAction').innerHTML = '<div class="setupCard">'
+      + '<h3>Kakao 지도 설정 (1회)</h3>'
+      + '1. 파일을 <code>~/Downloads</code>로 복사<br>'
+      + '2. <code>sed -i \'\' \'s/KAKAO_JS_KEY = ""/KAKAO_JS_KEY = "내JS키"/\' ~/Downloads/korea_toilet_finder_kakao.html</code><br>'
+      + '3. <code>cd ~/Downloads && python3 -m http.server 8800</code><br>'
+      + '4. <code>http://localhost:8800/korea_toilet_finder_kakao.html</code> 열기</div>';
+    return;
+  }
+  const s=document.createElement('script');
+  s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_JS_KEY+'&autoload=false';
+  s.onload=()=>kakao.maps.load(init);
+  s.onerror=()=>{document.getElementById('introAction').innerHTML =
+    '<div class="setupCard"><h3>SDK 로딩 실패</h3>JavaScript 키와 허용 도메인(localhost:8800)을 확인하세요.</div>';};
+  document.head.appendChild(s);
+}
+function init(){
+  map=new kakao.maps.Map(document.getElementById('map'),{center:new kakao.maps.LatLng(36.35,127.8),level:13});
+  const opt={offset:new kakao.maps.Point(15,40)};
+  imgs={
+    p1:new kakao.maps.MarkerImage(pinSvg('#2c8c72',ICON_WHEEL),new kakao.maps.Size(30,40),opt),
+    p0:new kakao.maps.MarkerImage(pinSvg('#22354e',ICON_WC),new kakao.maps.Size(30,40),opt),
+    s1:new kakao.maps.MarkerImage(pinSvg('#2c8c72',ICON_WHEEL,true),new kakao.maps.Size(30,40),opt),
+    s0:new kakao.maps.MarkerImage(pinSvg('#22354e',ICON_WC,true),new kakao.maps.Size(30,40),opt)
+  };
+  kakao.maps.event.addListener(map,'idle',render);
+  document.getElementById('legend').innerHTML =
+    '<img src="'+pinSvg('#2c8c72',ICON_WHEEL)+'"> 장애인 접근 가능<br>'
+    + '<img src="'+pinSvg('#22354e',ICON_WC)+'"> 일반 시설<br>'
+    + '<span class="lc" style="background:#2c8c72"></span>밀집 지역 — 클릭해 확대';
+  render();
+  if(pendingEnter) dismissIntro();
+}
+function clearPins(){
+  for(const k in markerByIdx) markerByIdx[k].setMap(null);
+  markerByIdx={};
+}
+function clearCells(){
+  liveOverlays.forEach(o=>o.setMap(null));liveOverlays=[];
+}
+function distM(p,c){return Math.hypot((p[0]-c.getLat())*111000,(p[1]-c.getLng())*88000);}
+function fmtD(d){return d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km';}
+function sq(on,inner){return '<span class="sq '+(on?'':'off')+'">'+inner+'</span>';}
+function svg(p){return '<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>';}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function tbadge(t){
+  if(t==='공중화장실')return '<span class="tbadge tb-pub">공중</span>';
+  if(t==='개방화장실')return '<span class="tbadge tb-open">개방</span>';
+  if(t==='간이화장실'||t==='이동화장실')return '<span class="tbadge tb-tmp">'+t.slice(0,2)+'</span>';
+  return '';
+}
+function markerImg(i){ return imgs[(i===selIdx?'s':'p')+(P[i][6]===1?1:0)]; }
+
+function render(){
+  const b=map.getBounds(),sw=b.getSouthWest(),ne=b.getNorthEast();
+  const mc=map.getCenter(),lv=map.getLevel();
+  const c = (urgent&&myLoc) ? {getLat:()=>myLoc[0],getLng:()=>myLoc[1]} : mc;
+  const inb=p=>p[0]>=sw.getLat()&&p[0]<=ne.getLat()&&p[1]>=sw.getLng()&&p[1]<=ne.getLng();
+  const vis=[];let total=0;
+  P.forEach((p,i)=>{if(!pass(p))return;total++;if(inb(p))vis.push([distM(p,c),i]);});
+  vis.sort((a,b)=>a[0]-b[0]);
+
+  if(lv<=PIN_LEVEL){
+    clearCells();
+    if(!pinMode){clearPins();pinMode=true;}
+    const need=new Set(vis.slice(0,MAX_PINS).map(v=>v[1]));
+    for(const k in markerByIdx){ if(!need.has(+k)){markerByIdx[k].setMap(null);delete markerByIdx[k];} }
+    for(const i of need){
+      if(markerByIdx[i]) continue;
+      const p=P[i];
+      const m=new kakao.maps.Marker({position:new kakao.maps.LatLng(p[0],p[1]),image:markerImg(i),map});
+      kakao.maps.event.addListener(m,'click',()=>select(i,false));
+      markerByIdx[i]=m;
+    }
+  }else{
+    if(pinMode){clearPins();pinMode=false;}
+    clearCells();
+    const cellAnim = lv!==lastLv;
+    const gs=gridSize(lv),cells={};
+    for(const [d,i] of vis){
+      const p=P[i],k=Math.floor(p[0]/gs)+'_'+Math.floor(p[1]/gs);
+      const cc=cells[k]=cells[k]||{n:0,a:0,la:0,lo:0};
+      cc.n++;cc.a+=(p[6]===1);cc.la+=p[0];cc.lo+=p[1];
+    }
+    let ci=0;
+    for(const cc of Object.values(cells)){
+      const size=Math.max(30,Math.min(64,15+6.5*Math.log2(cc.n)));
+      const el=document.createElement('div');
+      el.className='cellov';
+      const [bg,fg]=accCell(cc.a/cc.n);
+      el.style.cssText+='width:'+size+'px;height:'+size+'px;background:'+bg+';color:'+fg+';'+(cellAnim?'animation-delay:'+Math.min(ci++*14,280)+'ms':'animation:none');
+      el.textContent=cc.n>=1000?(cc.n/1000).toFixed(1)+'k':cc.n;
+      const pos=new kakao.maps.LatLng(cc.la/cc.n,cc.lo/cc.n);
+      el.onclick=()=>map.setLevel(Math.max(1,map.getLevel()-3),{anchor:pos});
+      liveOverlays.push(new kakao.maps.CustomOverlay({position:pos,content:el,yAnchor:.5,xAnchor:.5,map}));
+    }
+  }
+
+  const hh=new Date();
+  document.getElementById('scount').innerHTML =
+    '화면 내 <b>'+vis.length.toLocaleString()+'</b>곳 · 조건일치 전국 '+total.toLocaleString()+'곳'
+    + ' · '+String(hh.getHours()).padStart(2,'0')+':'+String(hh.getMinutes()).padStart(2,'0')+' 기준';
+  const listEl=document.getElementById('list');
+  if (!vis.length){
+    listEl.innerHTML = '<div class="emptyNote"><b>이 화면에는 시설이 없습니다</b>지도를 이동하거나 필터를 완화해 보세요.</div>';
+    lastLv=lv;
+    return;
+  }
+  const sig = vis.length+':'+vis.slice(0,20).map(v=>v[1]).join(',');
+  const anim = sig!==lastSig; lastSig = sig;
+  listEl.innerHTML = vis.slice(0,MAX_LIST).map(([d,i],ord)=>{
+    const p=P[i],o=isOpen(p);
+    const st=o===2?'':(o===1?'<span class="st o"><span class="dot"></span>개방 중</span>':'<span class="st c"><span class="dot"></span>닫힘</span>');
+    return '<div class="item '+(i===selIdx?'sel':'')+'" data-i="'+i+'" style="'+(anim?'--i:'+Math.min(ord,14):'animation:none')+'">'
+      + '<span class="dist">'+fmtD(d)+((urgent&&myLoc)?' · <span class="walk">도보 '+Math.max(1,Math.ceil(d/67))+'분</span>':'')+'</span>'
+      + '<div class="nm">'+esc(p[2])+(p[23]===3?'<span class="dupTag">중복 의심</span>':'')+'</div>'
+      + '<div class="ad">'+esc(p[4])+'</div>'
+      + '<div style="display:flex;align-items:center">'+sq(p[6]===1,svg(ICON_WHEEL))+sq(p[17]>0||p[18]>0,svg(ICON_MAN))+sq(p[19]>0,svg(ICON_WOMAN))+sq(p[8]===1,'<span>24h</span>')+tbadge(p[3])+'</div>'
+      + '<div class="openln"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">'+(esc(p[5])||'개방시간 미상')+'</span>'+st+'</div>'
+      + '</div>';
+  }).join('')+(vis.length>MAX_LIST?'<div class="moreNote">지도를 확대하면 더 정확한 목록이 표시됩니다 · '+(vis.length-MAX_LIST).toLocaleString()+'곳 더</div>':'');
+  listEl.querySelectorAll('.item[data-i]').forEach(el=>{
+    el.onclick=()=>select(+el.dataset.i,true);
+    el.tabIndex=0; el.setAttribute('role','button');
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(+el.dataset.i,true);}};
+  });
+  lastLv=lv;
+}
+function select(i,pan){
+  const prev=selIdx; selIdx=i;
+  const p=P[i];
+  if(prev>=0&&markerByIdx[prev]) markerByIdx[prev].setImage(imgs['p'+(P[prev][6]===1?1:0)]);
+  if(markerByIdx[i]){ markerByIdx[i].setImage(imgs['s'+(p[6]===1?1:0)]); markerByIdx[i].setZIndex(10); }
+  if(pan){
+    if(map.getLevel()>PIN_LEVEL) map.setLevel(4,{anchor:new kakao.maps.LatLng(p[0],p[1])});
+    else map.panTo(new kakao.maps.LatLng(p[0],p[1]));
+  }
+  card(p);
+  document.querySelectorAll('.item').forEach(el=>el.classList.toggle('sel',el.dataset.i==i));
+  if(innerWidth<=768){document.getElementById('side').classList.add('hid');
+    document.getElementById('sideToggle').textContent='목록 보기';}
+}
+function am(on,label){const c=on===1?'yes':(on===0?'no':'unk');const g=on===1?'✓ ':(on===0?'✗ ':'? ');return '<span class="am '+c+'">'+g+label+'</span>';}
+function getV(){try{return JSON.parse(localStorage.getItem('ktm_verif')||'{}');}catch(e){return {};}}
+const FEATS=[['uni','별도 장애인화장실'],['sink','칸 안 세면대'],['shelf','선반·옷걸이'],['warm','온수'],['bidet','비데'],['adult','성인용 교환대']];
+const FEATL=Object.fromEntries(FEATS);
+function renderVerify(p){
+  const V=getV(),v=V[p[22]],f=(v&&v.f)||{};
+  const b=document.getElementById('vbx');
+  b.innerHTML='<b>이 정보가 맞나요?</b><br><button id="vy" class="'+(v&&v.v===1?'sel':'')+'">예</button><button id="vn" class="'+(v&&v.v===0?'sel':'')+'">아니요</button>'
+    +(v&&v.v!==undefined&&v.v!==null?'<div class="vdone">✓ 현장 확인됨 · '+v.t.slice(0,16).replace('T',' ')+'</div>':'')
+    +'<div style="margin-top:10px;font-weight:600;font-size:12px;color:var(--ink-3)">현장에서 확인한 시설 특징 (해당 시 탭)</div>'
+    +'<div class="featRow">'+FEATS.map(([k,l])=>'<span class="feat '+(f[k]?'on':'')+'" data-f="'+k+'">'+(f[k]?'✓ ':'')+l+'</span>').join('')+'</div>';
+  const save=(val,feat)=>{
+    const V2=getV(); const cur=V2[p[22]]||{n:p[2],f:{}};
+    if(val!==undefined) cur.v=val;
+    if(feat){ cur.f=cur.f||{}; cur.f[feat]=cur.f[feat]?0:1; if(!cur.f[feat]) delete cur.f[feat]; }
+    cur.t=new Date().toISOString(); cur.n=p[2];
+    V2[p[22]]=cur; localStorage.setItem('ktm_verif',JSON.stringify(V2));
+    renderVerify(p); renderCommFeat(p);
+  };
+  document.getElementById('vy').onclick=()=>save(1);
+  document.getElementById('vn').onclick=()=>save(0);
+  b.querySelectorAll('.feat').forEach(el=>el.onclick=()=>save(undefined, el.dataset.f));
+}
+function renderCommFeat(p){
+  const v=getV()[p[22]], el=document.getElementById('commFeat');
+  if(!el) return;
+  const keys=v&&v.f?Object.keys(v.f).filter(k=>v.f[k]):[];
+  el.innerHTML = keys.length?'<b>커뮤니티 확인 시설:</b> '+keys.map(k=>'✓ '+FEATL[k]).join(' · '):'';
+}
+function card(p){
+  const el=document.getElementById('card');
+  const acc=p[6]===1?'<span class="tag" style="background:#14544a">장애인용</span>':'<span class="tag" style="background:#566070">비장애인만</span>';
+  el.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'in\');this.parentNode.style.display=\'none\'">✕</button>'
+    + '<h2>'+esc(p[2])+'</h2>'
+    + '<div style="margin-bottom:8px">'+acc+' '+(p[8]?'<span class="tag" style="background:#8f6d24">24시간</span>':'')+'</div>'
+    + '<table>'
+    + '<tr><td>유형</td><td>'+(esc(p[3])||'—')+'</td></tr>'
+    + '<tr><td>주소</td><td>'+(esc(p[4])||'—')+'</td></tr>'
+    + '<tr><td>개방시간</td><td>'+(esc(p[5])||'—')+'</td></tr>'
+    + '<tr><td>시설 정보</td><td>남성 대변기 '+(p[17]<0?'?':p[17])+' · 소변기 '+(p[18]<0?'?':p[18])+' / 여성 대변기 '+(p[19]<0?'?':p[19])+'</td></tr>'
+    + '<tr><td>장애인 대변기</td><td>남 '+(p[11]<0?'?':p[11])+' · 여 '+(p[12]<0?'?':p[12])+'</td></tr>'
+    + '<tr><td>관리기관</td><td>'+(esc(p[13])||'—')+'</td></tr>'
+    + '<tr><td>데이터 기준일</td><td>'+(esc(p[21])||'—')+'</td></tr></table>'
+    + '<div class="amrow">'+am(p[7],'기저귀교환대')+am(p[15],'비상벨')+am(p[16],'CCTV')+'</div>'
+    + (p[23]===2?'<div class="dupNote">동일 기록 '+p[24]+'건이 통합 표시되었습니다 (정부 데이터 중복)</div>':'')
+    + (p[23]===3?'<div class="dupNote">같은 주소에 유사한 기록이 '+(p[24]-1)+'건 더 있습니다 — 별도 시설인지 현장 확인이 필요합니다</div>':'')
+    + '<div class="commFeat" id="commFeat"></div>'
+    + '<a class="k" target="_blank" href="https://map.kakao.com/link/to/'+encodeURIComponent(p[2])+','+p[0]+','+p[1]+'">카카오맵 길찾기</a>'
+    + '<div class="vbx" id="vbx"></div>';
+  el.style.display='block';el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
+  renderVerify(p); renderCommFeat(p);
+}
+document.querySelectorAll('.chip:not(.tchip)').forEach(ch=>{
+  ch.classList.toggle('on', !!filters[ch.dataset.c]);
+  ch.onclick=()=>{ch.classList.toggle('on');filters[ch.dataset.c]=!filters[ch.dataset.c];savePrefs();render();};
+});
+document.querySelectorAll('.tchip').forEach(ch=>{
+  const types=ch.dataset.t.split(',');
+  ch.classList.toggle('on', types.every(t=>typeSel.has(t)));
+  ch.onclick=()=>{
+    const on=ch.classList.toggle('on');
+    types.forEach(t=>on?typeSel.add(t):typeSel.delete(t));
+    savePrefs();render();
+  };
+});
+let deb;document.getElementById('q').oninput=e=>{clearTimeout(deb);deb=setTimeout(()=>{query=e.target.value.trim();render();},300);};
+document.getElementById('sideToggle').onclick=()=>{
+  const s=document.getElementById('side');s.classList.toggle('hid');
+  document.getElementById('sideToggle').textContent=s.classList.contains('hid')?'목록 보기':'지도 보기';};
+let pendingEnter=false;
+function dismissIntro(){
+  const intro=document.getElementById('intro');
+  if(!intro) return;
+  intro.classList.add('gone');
+  setTimeout(()=>{if(auroraRAF)cancelAnimationFrame(auroraRAF);if(window.__auroraResize)removeEventListener('resize',window.__auroraResize);intro.remove();if(map)map.relayout();},850);
+}
+function tryEnter(){
+  if(map){ dismissIntro(); if(innerWidth>768) setTimeout(()=>{const q=document.getElementById('q');if(q)q.focus();},900); }
+  else { pendingEnter=true; const b=document.getElementById('enterBtn');
+    if(b){ b.textContent='지도를 불러오는 중…'; b.style.opacity=.75; b.style.pointerEvents='none'; } }
+}
+document.getElementById('enterBtn').onclick=tryEnter;
+addEventListener('keydown',e=>{
+  if(!document.getElementById('intro')) return;
+  if(e.key==='Enter'||e.key===' '||e.key==='Escape'){ e.preventDefault(); tryEnter(); }
+});
+/* ---------- urgent mode ---------- */
+const urgentBtn=document.getElementById('urgentBtn');
+function setChipUI(){
+  document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('on', !!filters[ch.dataset.c]));
+}
+urgentBtn.onclick=()=>{
+  if(urgent){
+    urgent=false; urgentBtn.classList.remove('on');
+    document.getElementById('urgentLabel').textContent='지금 급해요 — 가까운 화장실 찾기';
+    if(meOverlay){meOverlay.setMap(null);meOverlay=null;}
+    lastSig=''; render(); return;
+  }
+  document.getElementById('urgentLabel').textContent='내 위치 확인 중…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    myLoc=[pos.coords.latitude,pos.coords.longitude];
+    urgent=true; urgentBtn.classList.add('on');
+    document.getElementById('urgentLabel').textContent='긴급 모드 — 가까운 순 · 해제하려면 탭';
+    filters.openNow=true; setChipUI(); savePrefs();
+    if(meOverlay) meOverlay.setMap(null);
+    const el=document.createElement('div'); el.className='meDot'; el.title='내 위치';
+    meOverlay=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(myLoc[0],myLoc[1]),content:el,yAnchor:.5,xAnchor:.5,map,zIndex:50});
+    map.setLevel(5); map.setCenter(new kakao.maps.LatLng(myLoc[0],myLoc[1]));
+    lastSig=''; render();
+  },()=>{ document.getElementById('urgentLabel').textContent='위치를 가져올 수 없습니다 — 다시 시도';
+  },{enableHighAccuracy:true,timeout:8000});
+};
+document.getElementById('expBtn').onclick=()=>{
+  const V=getV();
+  const rows=[['id','name','verdict','timestamp'].concat(FEATS.map(f=>f[0]))];
+  for(const [id,v] of Object.entries(V)){
+    rows.push([id,'"'+(v.n||'').replace(/"/g,'""')+'"',
+      v.v===1?'correct':(v.v===0?'incorrect':''), v.t||''].concat(FEATS.map(f=>(v.f&&v.f[f[0]])?1:'')));
+  }
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='verifications.csv';a.click();
+};
+const ecard=document.getElementById('ecard'), ecName=document.getElementById('ecName');
+ecName.value=localStorage.getItem('ktm_cardname')||'';
+ecName.oninput=()=>localStorage.setItem('ktm_cardname', ecName.value.trim());
+document.getElementById('cardBtn').onclick=()=>{ecard.classList.add('open');};
+document.getElementById('ecClose').onclick=()=>ecard.classList.remove('open');
+ecard.onclick=e=>{if(e.target===ecard)ecard.classList.remove('open');};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ecard.classList.contains('open'))ecard.classList.remove('open');});
+document.getElementById('fontBtn').onclick=()=>{
+  const big=document.documentElement.classList.toggle('bigfont');
+  localStorage.setItem('ktm_font', big?'big':'normal');
+  document.getElementById('fontBtn').textContent = big?'가−':'가+';
+};
+
+/* ---------- cascading region navigation ---------- */
+const selSido=document.getElementById('selSido'), selSgg=document.getElementById('selSgg'), selDong=document.getElementById('selDong');
+function fillSel(sel, entries, placeholder){
+  sel.innerHTML = '<option value="">'+placeholder+'</option>' +
+    entries.map(([name,c])=>'<option value="'+name+'">'+name+' ('+c[3].toLocaleString()+')</option>').join('');
+  sel.disabled = entries.length===0;
+}
+(function(){
+  fillSel(selSido, Object.entries(REG).map(([k,v])=>[k,v.c]), '시·도 전체');
+})();
+function flyTo(c){ if(!map) return; map.setLevel(c[2]); map.setCenter(new kakao.maps.LatLng(c[0],c[1])); }
+selSido.onchange=()=>{
+  const sd=selSido.value;
+  selDong.innerHTML='<option value="">읍·면·동</option>'; selDong.disabled=true;
+  if(!sd){ selSgg.innerHTML='<option value="">시·군·구</option>'; selSgg.disabled=true; return; }
+  const node=REG[sd];
+  fillSel(selSgg, Object.entries(node.g).map(([k,v])=>[k,v.c]), '시·군·구 전체');
+  flyTo(node.c);
+};
+selSgg.onchange=()=>{
+  const sd=selSido.value, sg=selSgg.value;
+  if(!sg){ selDong.innerHTML='<option value="">읍·면·동</option>'; selDong.disabled=true;
+    if(sd) flyTo(REG[sd].c); return; }
+  const g=REG[sd].g[sg];
+  fillSel(selDong, Object.entries(g.d).map(([k,v])=>[k,v]), '읍·면·동 전체');
+  flyTo(g.c);
+};
+selDong.onchange=()=>{
+  const sd=selSido.value, sg=selSgg.value, dg=selDong.value;
+  if(!dg){ if(sg) flyTo(REG[sd].g[sg].c); return; }
+  const c=REG[sd].g[sg].d[dg];
+  flyTo([c[0], c[1], Math.min(c[2],5), c[3]]);
+};
+
+setInterval(()=>{ if(map && document.visibilityState==='visible'){ lastSig=''; render(); } }, 60000);
+boot();
+</script>
+</body>
+</html>
