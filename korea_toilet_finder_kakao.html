@@ -234,6 +234,45 @@ html.bigfont .item .nm{white-space:normal}
 .dupNote{margin-top:10px;font-size:11.5px;color:var(--gold-deep);background:rgba(201,162,75,.1);
   border:1px dashed rgba(201,162,75,.5);border-radius:8px;padding:7px 10px;line-height:1.55}
 
+/* ---------- trust system (§4.3) ---------- */
+.med{display:inline-flex;align-items:center;justify-content:center;font-weight:800;border-radius:7px;
+  font-size:10px;letter-spacing:.04em;padding:1.5px 7px;margin-left:6px;vertical-align:2px;border:1.5px solid}
+.med-a{color:var(--ink-3);border-color:var(--ink-3);background:#fff}
+.med-aa{color:var(--celadon-deep);border-color:var(--celadon-deep);background:rgba(44,140,114,.08)}
+.med-aaa{color:var(--gold-deep);border-color:var(--gold);
+  background:linear-gradient(135deg,rgba(201,162,75,.28),rgba(201,162,75,.08));box-shadow:0 0 0 1px rgba(201,162,75,.25)}
+.vbadge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;border-radius:8px;
+  padding:2px 8px;flex-shrink:0;margin-left:5px}
+.vbadge.gold{color:var(--gold-deep);background:rgba(201,162,75,.16);border:1px solid rgba(201,162,75,.55)}
+.vbadge.std{color:var(--celadon-deep);background:rgba(44,140,114,.1);border:1px solid rgba(44,140,114,.4)}
+.vbadge.stale{color:var(--ink-3);background:var(--paper-2);border:1px dashed var(--ink-3);opacity:.75}
+.vbadge.neg{color:#b23a28;background:rgba(201,65,46,.1);border:1px solid rgba(201,65,46,.5)}
+#wiz{position:fixed;inset:0;z-index:320;background:rgba(14,26,38,.92);display:none;align-items:center;justify-content:center;padding:20px}
+#wiz.open{display:flex;animation:ecIn .35s cubic-bezier(.2,.9,.25,1.1) both}
+#wizInner{position:relative;max-width:520px;width:100%;background:var(--paper);border-radius:22px;
+  border:2px solid var(--celadon);padding:32px 28px 26px;text-align:center;max-height:92vh;overflow-y:auto;
+  box-shadow:0 20px 80px rgba(0,0,0,.5)}
+#wizStage{font-size:11px;letter-spacing:.3em;color:var(--celadon-deep);font-weight:800;text-transform:uppercase}
+#wizProg{display:flex;gap:5px;justify-content:center;margin:12px 0 4px}
+#wizProg i{width:8px;height:8px;border-radius:50%;background:var(--paper-3);transition:all .2s}
+#wizProg i.done{background:var(--celadon)}
+#wizProg i.cur{background:var(--gold);transform:scale(1.3)}
+#wizQ{font-family:var(--serif);font-size:clamp(20px,4.5vw,26px);line-height:1.4;margin:18px 0 6px;color:var(--ink)}
+#wizHint{font-size:12.5px;color:var(--ink-3);min-height:20px;line-height:1.6;margin-bottom:16px}
+.wbtn{display:block;width:100%;border:2px solid var(--paper-3);border-radius:14px;background:#fff;padding:16px;
+  font-size:17px;font-weight:800;cursor:pointer;margin-top:10px;transition:all .2s;color:var(--ink);font-family:var(--sans)}
+.wbtn:hover{border-color:var(--celadon);transform:translateY(-1px)}
+.wbtn.yes{border-color:var(--celadon);color:var(--celadon-deep)}
+.wbtn.no{border-color:rgba(201,65,46,.5);color:#b23a28}
+.wbtn.skip{font-size:13.5px;font-weight:600;color:var(--ink-3);border-style:dashed;padding:10px}
+#wizNick{width:100%;border:1.5px solid var(--paper-3);border-radius:12px;padding:13px;font-size:15px;
+  text-align:center;font-family:var(--sans);margin-top:6px}
+#wizNick:focus{outline:none;border-color:var(--celadon)}
+#wizClose{position:absolute;top:12px;right:14px;border:0;background:none;font-size:19px;color:var(--ink-3);cursor:pointer}
+#wizClose:hover{color:var(--coral)}
+#wizBack{position:absolute;top:14px;left:16px;border:0;background:none;font-size:13px;font-weight:700;color:var(--ink-3);cursor:pointer}
+#wizBack:hover{color:var(--celadon-deep)}
+
 /* ---------- map furniture ---------- */
 .cellov{border-radius:50%;color:var(--paper);display:flex;align-items:center;justify-content:center;
   font-weight:800;cursor:pointer;border:2px solid rgba(246,241,231,.9);font-size:12px;
@@ -309,6 +348,7 @@ html.bigfont .item .nm{white-space:normal}
         <span class="chip" data-c="openNow">지금 개방</span>
         <span class="chip" data-c="h24">24시간</span>
         <span class="chip" data-c="baby">기저귀교환대</span>
+        <span class="chip" data-c="reverify">재확인 필요</span>
       </div>
       <div id="typeChips">
         <span class="chip tchip" data-t="공중화장실">공중</span>
@@ -342,6 +382,18 @@ html.bigfont .item .nm{white-space:normal}
       to use a restroom. Your kindness in letting me use your facilities — regardless of purchase — is deeply appreciated.</div>
     <input id="ecName" placeholder="이름 (선택 — 카드에 표시됩니다)" maxlength="20">
     <div class="foot">화장실 아틀라스 · PortaDash — 이 카드는 의료적 긴급성에 대한 이해를 부탁드리는 안내입니다</div>
+  </div>
+</div>
+
+<div id="wiz" role="dialog" aria-modal="true" aria-label="단계별 현장 확인">
+  <div id="wizInner">
+    <button id="wizClose" aria-label="닫기">✕</button>
+    <button id="wizBack" aria-label="이전 질문">← 이전</button>
+    <div id="wizStage"></div>
+    <div id="wizProg"></div>
+    <h2 id="wizQ"></h2>
+    <div id="wizHint"></div>
+    <div id="wizBtns"></div>
   </div>
 </div>
 
@@ -420,7 +472,7 @@ function pinSvg(color, icon, ring){
 }
 
 /* ================= state & filtering ================= */
-let filters={accessible:false,openNow:false,h24:false,baby:false}, query='', selIdx=-1, lastSig='';
+let filters={accessible:false,openNow:false,h24:false,baby:false,reverify:false}, query='', selIdx=-1, lastSig='';
 let myLoc=null, urgent=false, meOverlay=null;
 let typeSel=new Set();
 try{ const pf=JSON.parse(localStorage.getItem('ktm_prefs')||'{}');
@@ -436,6 +488,7 @@ function pass(p){
   if(typeSel.size && !typeSel.has(p[3]))return false;
   if(filters.accessible&&p[6]!==1)return false;
   if(filters.baby&&p[7]!==1)return false;
+  if(filters.reverify){const v=VCACHE[p[22]];if(!v||ageDays(v.t)<=365)return false;} /* 재확인 필요 worklist: 만료된 내 확인기록 */
   if(filters.h24&&!p[8])return false;
   if(filters.openNow&&isOpen(p)!==1)return false;
   if(query&&!(p[2]+' '+p[4]).toLowerCase().includes(query.toLowerCase()))return false;
@@ -567,9 +620,9 @@ function render(){
     const st=o===2?'':(o===1?'<span class="st o"><span class="dot"></span>개방 중</span>':'<span class="st c"><span class="dot"></span>닫힘</span>');
     return '<div class="item '+(i===selIdx?'sel':'')+'" data-i="'+i+'" style="'+(anim?'--i:'+Math.min(ord,14):'animation:none')+'">'
       + '<span class="dist">'+fmtD(d)+((urgent&&myLoc)?' · <span class="walk">도보 '+Math.max(1,Math.ceil(d/67))+'분</span>':'')+'</span>'
-      + '<div class="nm">'+esc(p[2])+(p[23]===3?'<span class="dupTag">중복 의심</span>':'')+'</div>'
+      + '<div class="nm">'+esc(p[2])+medHtml(grade(p))+(p[23]===3?'<span class="dupTag">중복 의심</span>':'')+'</div>'
       + '<div class="ad">'+esc(p[4])+'</div>'
-      + '<div style="display:flex;align-items:center">'+sq(p[6]===1,svg(ICON_WHEEL))+sq(p[17]>0||p[18]>0,svg(ICON_MAN))+sq(p[19]>0,svg(ICON_WOMAN))+sq(p[8]===1,'<span>24h</span>')+tbadge(p[3])+'</div>'
+      + '<div style="display:flex;align-items:center;flex-wrap:wrap;row-gap:4px">'+sq(p[6]===1,svg(ICON_WHEEL))+sq(p[17]>0||p[18]>0,svg(ICON_MAN))+sq(p[19]>0,svg(ICON_WOMAN))+sq(p[8]===1,'<span>24h</span>')+tbadge(p[3])+vbadgeHtml(p)+'</div>'
       + '<div class="openln"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">'+(esc(p[5])||'개방시간 미상')+'</span>'+st+'</div>'
       + '</div>';
   }).join('')+(vis.length>MAX_LIST?'<div class="moreNote">지도를 확대하면 더 정확한 목록이 표시됩니다 · '+(vis.length-MAX_LIST).toLocaleString()+'곳 더</div>':'');
@@ -596,39 +649,100 @@ function select(i,pan){
 }
 function am(on,label){const c=on===1?'yes':(on===0?'no':'unk');const g=on===1?'✓ ':(on===0?'✗ ':'? ');return '<span class="am '+c+'">'+g+label+'</span>';}
 function getV(){try{return JSON.parse(localStorage.getItem('ktm_verif')||'{}');}catch(e){return {};}}
+let VCACHE=getV();
+function saveV(V){localStorage.setItem('ktm_verif',JSON.stringify(V));VCACHE=V;}
 const FEATS=[['uni','별도 장애인화장실'],['sink','칸 안 세면대'],['shelf','선반·옷걸이'],['warm','온수'],['bidet','비데'],['adult','성인용 교환대']];
-const FEATL=Object.fromEntries(FEATS);
+const FEATS2=[['fist','주먹 문열기'],['bin','남자 장애인칸 휴지통'],['touchless','터치리스 설비'],['occup','사용중 표시']]; /* append-only: 기존 6개 뒤에만 추가 */
+const ALLFEATS=FEATS.concat(FEATS2);
+const FEATL=Object.fromEntries(ALLFEATS);
+/* 속성별 반감기 (§4.3): 물리적 2-3년 · 운영성 ~90일 — 유효기간 = 반감기 × 2 */
+const PHYS=new Set(['uni','sink','shelf','adult','fist','bin']);
+const DAY=86400000, PHYS_VALID=913, OPER_VALID=180;
+function ageDays(t){return t?Math.floor((Date.now()-Date.parse(t))/DAY):Infinity;}
+function attrLive(v,k){if(!(v&&v.f&&v.f[k]))return false;return ageDays((v.ft&&v.ft[k])||v.t)<=(PHYS.has(k)?PHYS_VALID:OPER_VALID);}
+function attrStale(v,k){return !!(v&&v.f&&v.f[k])&&!attrLive(v,k);}
+function fnHas(v,k){return !!(v&&v.fn&&v.fn[k]);} /* 부정 확인(없음) — 자동 소멸하지 않음, 재확인 시에만 해제 */
+/* 등급 medallion (AAPD 티어) — freshness-gated: 미확인·만료 기록은 상위 등급 불가.
+   A = 법정 기본 (별도 장애인화장실 존재, 공공데이터 또는 현장 확인)
+   AA = 기본 이상 (1년 내 확인: 주먹 문열기 + 칸 안 세면대/선반 중 1)
+   AAA = 사전 계획 없이 이용 가능 (90일 내 확인: 진입+사용 전부 + 운영 편의 2개 이상)
+   종합 등급이며 개별 신체 조건은 페르소나 아이콘·상세 표로 병기 (몸이 다르면 점수도 다르다) */
+const MEDDESC={A:'A — 법정 기본 충족: 별도 장애인화장실',AA:'AA — 기본 이상: 현장 확인된 진입·사용 편의',AAA:'AAA — 사전 계획 없이 이용 가능 · 90일 내 현장 확인'};
+function grade(p){
+  const v=VCACHE[p[22]];
+  if(v&&v.v===0) return {tier:'',neg:true,age:ageDays(v.t)};
+  const hasAcc=(p[6]===1&&!fnHas(v,'uni'))||attrLive(v,'uni');
+  if(!hasAcc) return null;
+  const age=v?ageDays(v.t):Infinity;
+  let tier='A';
+  if(v&&age<=365){
+    const entry=attrLive(v,'fist');
+    const use=['sink','shelf'].filter(k=>attrLive(v,k)).length;
+    if(entry&&use>=1) tier='AA';
+    if(age<=90&&entry&&use===2
+       &&['warm','bidet','adult','bin','touchless','occup'].filter(k=>attrLive(v,k)).length>=2) tier='AAA';
+  }
+  return {tier,neg:false,age,verified:!!v};
+}
+function medHtml(g){
+  if(!g||g.neg||!g.tier) return '';
+  return '<span class="med med-'+g.tier.toLowerCase()+'" title="'+MEDDESC[g.tier]+'">'+g.tier+'</span>';
+}
+/* 현장 확인 badge — gold ≤90일 · 표준 ≤1년 · 이후 "재확인 필요". 부정 보고는 fade 없음 */
+function vbadgeHtml(p){
+  const v=VCACHE[p[22]]; if(!v) return '';
+  if(v.v===0) return '<span class="vbadge neg">✗ 불일치 보고</span>';
+  const a=ageDays(v.t);
+  if(a<=90) return '<span class="vbadge gold">✓ 현장 확인 '+(a===0?'오늘':a+'일 전')+'</span>';
+  if(a<=365) return '<span class="vbadge std">✓ 확인 '+Math.round(a/30)+'개월 전</span>';
+  return '<span class="vbadge stale">재확인 필요</span>';
+}
 function renderVerify(p){
   const V=getV(),v=V[p[22]],f=(v&&v.f)||{};
   const b=document.getElementById('vbx');
-  b.innerHTML='<b>이 정보가 맞나요?</b><br><button id="vy" class="'+(v&&v.v===1?'sel':'')+'">예</button><button id="vn" class="'+(v&&v.v===0?'sel':'')+'">아니요</button>'
-    +(v&&v.v!==undefined&&v.v!==null?'<div class="vdone">✓ 현장 확인됨 · '+v.t.slice(0,16).replace('T',' ')+'</div>':'')
+  b.innerHTML='<b>이 정보가 맞나요?</b><br>'
+    +'<button id="wstart" style="border-color:var(--gold);color:var(--gold-deep);font-weight:700">📋 단계별 현장 확인</button>'
+    +'<button id="vy" class="'+(v&&v.v===1?'sel':'')+'">예</button><button id="vn" class="'+(v&&v.v===0?'sel':'')+'">아니요</button>'
+    +(v&&v.v!==undefined&&v.v!==null?'<div class="vdone">✓ 현장 확인됨 · '+v.t.slice(0,16).replace('T',' ')+(v.nick?' · '+esc(v.nick):'')+'</div>':'')
     +'<div style="margin-top:10px;font-weight:600;font-size:12px;color:var(--ink-3)">현장에서 확인한 시설 특징 (해당 시 탭)</div>'
-    +'<div class="featRow">'+FEATS.map(([k,l])=>'<span class="feat '+(f[k]?'on':'')+'" data-f="'+k+'">'+(f[k]?'✓ ':'')+l+'</span>').join('')+'</div>';
+    +'<div class="featRow">'+ALLFEATS.map(([k,l])=>'<span class="feat '+(f[k]?'on':'')+'" data-f="'+k+'">'+(f[k]?'✓ ':'')+l+'</span>').join('')+'</div>';
   const save=(val,feat)=>{
     const V2=getV(); const cur=V2[p[22]]||{n:p[2],f:{}};
     if(val!==undefined) cur.v=val;
-    if(feat){ cur.f=cur.f||{}; cur.f[feat]=cur.f[feat]?0:1; if(!cur.f[feat]) delete cur.f[feat]; }
+    if(feat){ cur.f=cur.f||{}; cur.ft=cur.ft||{}; cur.f[feat]=cur.f[feat]?0:1;
+      if(!cur.f[feat]){ delete cur.f[feat]; delete cur.ft[feat]; }
+      else { cur.ft[feat]=new Date().toISOString(); if(cur.fn) delete cur.fn[feat]; } }
     cur.t=new Date().toISOString(); cur.n=p[2];
-    V2[p[22]]=cur; localStorage.setItem('ktm_verif',JSON.stringify(V2));
-    renderVerify(p); renderCommFeat(p);
+    V2[p[22]]=cur; saveV(V2);
+    renderVerify(p); renderCommFeat(p); lastSig=''; render();
   };
   document.getElementById('vy').onclick=()=>save(1);
   document.getElementById('vn').onclick=()=>save(0);
+  document.getElementById('wstart').onclick=()=>openWizard(p);
   b.querySelectorAll('.feat').forEach(el=>el.onclick=()=>save(undefined, el.dataset.f));
 }
 function renderCommFeat(p){
-  const v=getV()[p[22]], el=document.getElementById('commFeat');
+  const v=VCACHE[p[22]], el=document.getElementById('commFeat');
   if(!el) return;
-  const keys=v&&v.f?Object.keys(v.f).filter(k=>v.f[k]):[];
-  el.innerHTML = keys.length?'<b>커뮤니티 확인 시설:</b> '+keys.map(k=>'✓ '+FEATL[k]).join(' · '):'';
+  if(!v){ el.innerHTML=''; return; }
+  const parts=[];
+  ALLFEATS.forEach(([k,l])=>{
+    if(attrLive(v,k)) parts.push('✓ '+l);
+    else if(attrStale(v,k)) parts.push('<span style="opacity:.55">✓ '+l+' <em style="font-style:normal;font-size:10px">(재확인 필요)</em></span>');
+    else if(fnHas(v,k)) parts.push('<span style="color:#b23a28">✗ '+l+'</span>');
+  });
+  el.innerHTML = parts.length?'<b>커뮤니티 확인 시설:</b> '+parts.join(' · '):'';
 }
 function card(p){
   const el=document.getElementById('card');
   const acc=p[6]===1?'<span class="tag" style="background:#14544a">장애인용</span>':'<span class="tag" style="background:#566070">비장애인만</span>';
+  const g=grade(p);
   el.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'in\');this.parentNode.style.display=\'none\'">✕</button>'
     + '<h2>'+esc(p[2])+'</h2>'
     + '<div style="margin-bottom:8px">'+acc+' '+(p[8]?'<span class="tag" style="background:#8f6d24">24시간</span>':'')+'</div>'
+    + '<div style="margin:2px 0 6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">'+medHtml(g)+vbadgeHtml(p)+'</div>'
+    + (g&&g.tier?'<div style="font-size:11.5px;color:var(--ink-3);margin-bottom:6px">'+MEDDESC[g.tier]+(g.tier==='A'&&!g.verified?' · 아직 현장 확인 전':'')+'</div>':'')
+    + (g&&g.neg?'<div class="dupNote" style="color:#b23a28;border-color:rgba(201,65,46,.5);background:rgba(201,65,46,.07)">현장 확인에서 정보 불일치가 보고되었습니다 — 재확인 전까지 이 표시는 유지됩니다</div>':'')
     + '<table>'
     + '<tr><td>유형</td><td>'+(esc(p[3])||'—')+'</td></tr>'
     + '<tr><td>주소</td><td>'+(esc(p[4])||'—')+'</td></tr>'
@@ -680,6 +794,72 @@ addEventListener('keydown',e=>{
   if(!document.getElementById('intro')) return;
   if(e.key==='Enter'||e.key===' '||e.key==='Escape'){ e.preventDefault(); tryEnter(); }
 });
+/* ---------- wizard verify flow (§4.3): 한 화면 한 질문 · 찾기→진입→사용→관리 ---------- */
+const WSTEPS=[
+ {s:'찾기',k:'_exists',q:'이 화장실이 실제로 있고,\n이용할 수 있나요?',h:'없어졌거나 폐쇄된 경우 "아니요"를 눌러 주세요'},
+ {s:'진입',k:'uni',q:'별도 장애인화장실이 있나요?',h:'별도 구획된 장애인 전용 칸 또는 가족화장실'},
+ {s:'진입',k:'fist',q:'주먹을 쥔 채로도\n문을 열 수 있나요?',h:'레버형 손잡이·자동문 등 — 손을 펴지 않고 여는 closed-fist 테스트'},
+ {s:'사용',k:'sink',q:'장애인 칸 안에\n세면대가 있나요?'},
+ {s:'사용',k:'shelf',q:'선반이 있나요?',h:'플립다운 선반, 물건을 둘 수 있는 턱 포함'},
+ {s:'사용',k:'warm',q:'온수가 나오나요?'},
+ {s:'사용',k:'bidet',q:'비데가 있나요?'},
+ {s:'사용',k:'adult',q:'성인용 교환대가 있나요?',h:'성인이 누울 수 있는 케어 벤치·교환대'},
+ {s:'사용',k:'bin',q:'남자 장애인 칸 안에\n휴지통이 있나요?',h:'장루용품 처리에 꼭 필요합니다'},
+ {s:'관리',k:'touchless',q:'터치리스 설비가 있나요?',h:'센서 수전·자동 물내림·자동문'},
+ {s:'관리',k:'occup',q:'사용중 표시가 있나요?',h:'칸 밖에서 사용 여부를 알 수 있는 표시등·표지'},
+ {s:'완료',k:'_nick',q:'확인해 주셔서 감사합니다!',h:'닉네임을 남기면 확인 기록 CSV 내보내기에 함께 저장됩니다 (선택)'}
+];
+let wizP=null, wizIx=0, wizAns={};
+function openWizard(p){ wizP=p; wizIx=0; wizAns={}; document.getElementById('wiz').classList.add('open'); wizStep(); }
+function closeWizard(){ document.getElementById('wiz').classList.remove('open'); wizP=null; }
+function wizStep(){
+  const st=WSTEPS[wizIx];
+  document.getElementById('wizStage').textContent=st.s;
+  document.getElementById('wizProg').innerHTML=WSTEPS.map((_,i)=>'<i class="'+(i<wizIx?'done':i===wizIx?'cur':'')+'"></i>').join('');
+  document.getElementById('wizQ').innerHTML=esc(st.q).replace(/\n/g,'<br>');
+  document.getElementById('wizHint').textContent=st.h||'';
+  document.getElementById('wizBack').style.visibility=wizIx>0?'visible':'hidden';
+  const bt=document.getElementById('wizBtns');
+  if(st.k==='_nick'){
+    bt.innerHTML='<input id="wizNick" placeholder="확인자 닉네임 (선택)" maxlength="20">'
+      +'<button class="wbtn yes" id="wizDone">확인 기록 저장</button>';
+    document.getElementById('wizNick').value=localStorage.getItem('ktm_nick')||'';
+    document.getElementById('wizDone').onclick=finishWizard;
+  } else {
+    bt.innerHTML='<button class="wbtn yes">예</button><button class="wbtn no">아니요</button>'
+      +'<button class="wbtn skip">잘 모르겠어요 — 건너뛰기</button>';
+    const [y,n,s]=bt.children;
+    y.onclick=()=>wizAnswer(1); n.onclick=()=>wizAnswer(0); s.onclick=()=>wizAnswer(undefined);
+  }
+}
+function wizAnswer(val){
+  const st=WSTEPS[wizIx];
+  if(val!==undefined) wizAns[st.k]=val; else delete wizAns[st.k];
+  if(st.k==='_exists'&&val===0) wizIx=WSTEPS.length-1; /* 시설이 없으면 나머지 질문 생략 */
+  else wizIx++;
+  wizStep();
+}
+function finishWizard(){
+  const nick=(document.getElementById('wizNick').value||'').trim();
+  const now=new Date().toISOString();
+  const V=getV(); const cur=V[wizP[22]]||{n:wizP[2],f:{}};
+  cur.n=wizP[2]; cur.f=cur.f||{}; cur.ft=cur.ft||{}; cur.fn=cur.fn||{};
+  for(const [k,val] of Object.entries(wizAns)){
+    if(k==='_exists'){ cur.v=val; continue; }
+    if(val===1){ cur.f[k]=1; cur.ft[k]=now; delete cur.fn[k]; }
+    else { cur.fn[k]=1; cur.ft[k]=now; delete cur.f[k]; }
+  }
+  if(nick){ cur.nick=nick; localStorage.setItem('ktm_nick',nick); }
+  cur.t=now;
+  V[wizP[22]]=cur; saveV(V);
+  const p=wizP; closeWizard();
+  card(p); lastSig=''; render();
+}
+document.getElementById('wizClose').onclick=closeWizard;
+document.getElementById('wizBack').onclick=()=>{ if(wizIx>0){ wizIx--; wizStep(); } };
+document.getElementById('wiz').onclick=e=>{ if(e.target.id==='wiz') closeWizard(); };
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('wiz').classList.contains('open')) closeWizard(); });
+
 /* ---------- urgent mode ---------- */
 const urgentBtn=document.getElementById('urgentBtn');
 function setChipUI(){
@@ -708,10 +888,15 @@ urgentBtn.onclick=()=>{
 };
 document.getElementById('expBtn').onclick=()=>{
   const V=getV();
-  const rows=[['id','name','verdict','timestamp'].concat(FEATS.map(f=>f[0]))];
+  /* 스키마 append-only: 기존 컬럼 순서 유지, 새 컬럼은 뒤에만 추가 */
+  const rows=[['id','name','verdict','timestamp'].concat(ALLFEATS.map(f=>f[0])).concat(['nickname','verified_absent','re_verify'])];
   for(const [id,v] of Object.entries(V)){
     rows.push([id,'"'+(v.n||'').replace(/"/g,'""')+'"',
-      v.v===1?'correct':(v.v===0?'incorrect':''), v.t||''].concat(FEATS.map(f=>(v.f&&v.f[f[0]])?1:'')));
+      v.v===1?'correct':(v.v===0?'incorrect':''), v.t||'']
+      .concat(ALLFEATS.map(f=>(v.f&&v.f[f[0]])?1:''))
+      .concat(['"'+(v.nick||'').replace(/"/g,'""')+'"',
+               Object.keys(v.fn||{}).filter(k=>v.fn[k]).join(';'),
+               ageDays(v.t)>365?1:'']));
   }
   const blob=new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
