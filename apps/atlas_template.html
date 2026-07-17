@@ -138,6 +138,13 @@ button{font-family:var(--sans)}
 #fontBtn,#expBtn{position:absolute;top:16px;right:18px;z-index:2;border:1px solid rgba(246,241,231,.3);background:rgba(246,241,231,.1);
   color:var(--paper);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
 #fontBtn:hover,#expBtn:hover{border-color:var(--gold);color:var(--gold)}
+#langBtn{position:fixed;top:16px;right:16px;z-index:250;border:1px solid rgba(246,241,231,.35);background:rgba(14,26,38,.55);
+  backdrop-filter:blur(6px);color:var(--paper);border-radius:9px;padding:6px 13px;font-size:12.5px;font-weight:800;cursor:pointer;
+  letter-spacing:.03em}
+#langBtn:hover{border-color:var(--gold);color:var(--gold)}
+#langHint{font-size:11px;color:var(--ink-3);margin:6px 18px 0;line-height:1.5;display:none}
+html.lang-en #langHint{display:block}
+@media(max-width:768px){#langBtn{top:auto;bottom:16px;right:16px}}
 html.bigfont{font-size:17px}
 html.bigfont .item .nm{white-space:normal}
 #regionRow{display:flex;gap:7px;margin-top:10px}
@@ -304,56 +311,58 @@ html.bigfont .item .nm{white-space:normal}
 </head>
 <body>
 
+<button id="langBtn">EN</button>
 <div id="intro" class="grain">
   <canvas id="aurora"></canvas>
   <div id="introInner">
     <div id="introKicker">PortaDash Field Atlas</div>
-    <h1 id="introTitle">대한민국<br>화장실 <em>아틀라스</em></h1>
-    <p id="introSub">화장실이 급한 순간은 누구에게나 옵니다 — 어떤 이에게는 매일.<br>장애인·IBD·장루 커뮤니티를 위해, 현장 검증과 함께 만드는 지도입니다.</p>
+    <h1 id="introTitle" data-i="introTitle"></h1>
+    <p id="introSub" data-i="introSub"></p>
     <div id="introStats">
-      <div><b data-n="52197">0</b><span>시설 FACILITIES</span></div>
-      <div><b data-n="25402">0</b><span>장애인 접근 ACCESSIBLE</span></div>
-      <div><b data-n="17">0</b><span>시·도 PROVINCES</span></div>
+      <div><b data-n="52197">0</b><span data-i="statFac"></span></div>
+      <div><b data-n="25402">0</b><span data-i="statAcc"></span></div>
+      <div><b data-n="17">0</b><span data-i="statProv"></span></div>
     </div>
-    <div id="introAction"><button id="enterBtn">지도 열기 →</button></div>
-    <div id="introFoot">데이터: 행정안전부 공중화장실정보 · 서울열린데이터광장 · Kakao Maps</div>
+    <div id="introAction"><button id="enterBtn" data-i="enterBtn"></button></div>
+    <div id="introFoot" data-i="introFoot"></div>
   </div>
 </div>
 
 <div id="app">
   <div id="side">
     <div id="shead">
-      <button id="fontBtn" title="큰 글씨" aria-label="글자 크기 전환">가+</button>
-      <button id="expBtn" title="확인기록 CSV 내보내기" aria-label="확인기록 내보내기" style="right:70px">⬇</button>
+      <button id="fontBtn" data-i="fontBtn" data-i-title="fontBtnTitle" data-i-aria="fontBtnAria">가+</button>
+      <button id="expBtn" data-i-title="expBtnTitle" data-i-aria="expBtnAria" style="right:70px">⬇</button>
       <div id="logoKicker">Korea Toilet Atlas</div>
-      <h1>화장실 아틀라스</h1>
+      <h1 data-i="h1Title">화장실 아틀라스</h1>
       <div id="scount"></div>
     </div>
     <div id="controls">
       <div id="urgentRow">
-        <button id="urgentBtn"><svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg><span id="urgentLabel">지금 급해요 — 가까운 화장실</span></button>
-        <button id="cardBtn">동행<br>카드</button>
+        <button id="urgentBtn"><svg viewBox="0 0 24 24"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg><span id="urgentLabel" data-i="urgentIdle"></span></button>
+        <button id="cardBtn" data-i="cardBtn"></button>
       </div>
       <div id="qwrap">
         <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <input id="q" placeholder="이름·주소 검색 · Search">
+        <input id="q" data-i-placeholder="searchPh">
       </div>
       <div id="regionRow">
-        <select id="selSido" class="rsel" aria-label="시·도 선택"><option value="">시·도 전체</option></select>
-        <select id="selSgg" class="rsel" aria-label="시·군·구 선택" disabled><option value="">시·군·구</option></select>
-        <select id="selDong" class="rsel" aria-label="읍·면·동 선택" disabled><option value="">읍·면·동</option></select>
+        <select id="selSido" class="rsel" data-i-aria="selSidoAria"><option value="" data-i="selSidoAll"></option></select>
+        <select id="selSgg" class="rsel" data-i-aria="selSggAria" disabled><option value="" data-i="selSgg"></option></select>
+        <select id="selDong" class="rsel" data-i-aria="selDongAria" disabled><option value="" data-i="selDong"></option></select>
       </div>
+      <div id="langHint" data-i="langHint"></div>
       <div id="chips">
-        <span class="chip" data-c="accessible"><svg viewBox="0 0 24 24" style="width:12px;height:12px;vertical-align:-1.5px;fill:currentColor;margin-right:3px"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm7 9v-2c-1.54.02-3.09-.75-4.07-1.83l-1.29-1.43c-.17-.19-.38-.34-.61-.45-.01 0-.01-.01-.02-.01H13c-.35-.2-.75-.3-1.19-.26C10.76 5.11 10 6.04 10 7.09V13c0 1.1.9 2 2 2h5v7h2v-7.5c0-1.1-.9-2-2-2h-3v-3.45c1.29 1.07 3.25 1.94 5 1.95zm-6.17 5c-.41 1.16-1.52 2-2.83 2-1.66 0-3-1.34-3-3 0-1.31.84-2.41 2-2.83V10.1c-2.28.46-4 2.48-4 4.9 0 2.76 2.24 5 5 5 2.42 0 4.44-1.72 4.9-4h-2.07z"/></svg>장애인 화장실</span>
-        <span class="chip" data-c="openNow">지금 개방</span>
-        <span class="chip" data-c="h24">24시간</span>
-        <span class="chip" data-c="baby">기저귀교환대</span>
-        <span class="chip" data-c="reverify">재확인 필요</span>
+        <span class="chip" data-c="accessible"><svg viewBox="0 0 24 24" style="width:12px;height:12px;vertical-align:-1.5px;fill:currentColor;margin-right:3px"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm7 9v-2c-1.54.02-3.09-.75-4.07-1.83l-1.29-1.43c-.17-.19-.38-.34-.61-.45-.01 0-.01-.01-.02-.01H13c-.35-.2-.75-.3-1.19-.26C10.76 5.11 10 6.04 10 7.09V13c0 1.1.9 2 2 2h5v7h2v-7.5c0-1.1-.9-2-2-2h-3v-3.45c1.29 1.07 3.25 1.94 5 1.95zm-6.17 5c-.41 1.16-1.52 2-2.83 2-1.66 0-3-1.34-3-3 0-1.31.84-2.41 2-2.83V10.1c-2.28.46-4 2.48-4 4.9 0 2.76 2.24 5 5 5 2.42 0 4.44-1.72 4.9-4h-2.07z"/></svg><span data-i="chipAcc"></span></span>
+        <span class="chip" data-c="openNow" data-i="chipOpen"></span>
+        <span class="chip" data-c="h24" data-i="chipH24"></span>
+        <span class="chip" data-c="baby" data-i="chipBaby"></span>
+        <span class="chip" data-c="reverify" data-i="chipReverify"></span>
       </div>
       <div id="typeChips">
-        <span class="chip tchip" data-t="공중화장실">공중</span>
-        <span class="chip tchip" data-t="개방화장실">개방 (민간)</span>
-        <span class="chip tchip" data-t="간이화장실,이동화장실">간이·이동</span>
+        <span class="chip tchip" data-t="공중화장실" data-i="typePub"></span>
+        <span class="chip tchip" data-t="개방화장실" data-i="typeOpen"></span>
+        <span class="chip tchip" data-t="간이화장실,이동화장실" data-i="typeTmp"></span>
       </div>
     </div>
     <div id="list"></div>
@@ -365,11 +374,11 @@ html.bigfont .item .nm{white-space:normal}
     <div id="card"></div>
   </div>
 </div>
-<button id="sideToggle">지도 보기</button>
+<button id="sideToggle" data-i="sideToggleMap"></button>
 
 <div id="ecard" role="dialog" aria-modal="true" aria-label="화장실 동행카드">
   <div id="ecardInner">
-    <button id="ecClose" aria-label="닫기">✕</button>
+    <button id="ecClose" data-i-aria="closeAria">✕</button>
     <div class="kick">Restroom Access Card · 화장실 동행카드</div>
     <h2>화장실이 급히<br>필요합니다</h2>
     <div class="msg">
@@ -380,15 +389,15 @@ html.bigfont .item .nm{white-space:normal}
     </div>
     <div class="en">I have an invisible medical condition (IBD, ostomy, or continence disorder) and urgently need
       to use a restroom. Your kindness in letting me use your facilities — regardless of purchase — is deeply appreciated.</div>
-    <input id="ecName" placeholder="이름 (선택 — 카드에 표시됩니다)" maxlength="20">
+    <input id="ecName" data-i-placeholder="ecNamePh" maxlength="20">
     <div class="foot">화장실 아틀라스 · PortaDash — 이 카드는 의료적 긴급성에 대한 이해를 부탁드리는 안내입니다</div>
   </div>
 </div>
 
-<div id="wiz" role="dialog" aria-modal="true" aria-label="단계별 현장 확인">
+<div id="wiz" role="dialog" aria-modal="true" data-i-aria="wizAria">
   <div id="wizInner">
-    <button id="wizClose" aria-label="닫기">✕</button>
-    <button id="wizBack" aria-label="이전 질문">← 이전</button>
+    <button id="wizClose" data-i-aria="closeAria">✕</button>
+    <button id="wizBack" data-i-aria="wizBackAria" data-i="wizBack"></button>
     <div id="wizStage"></div>
     <div id="wizProg"></div>
     <h2 id="wizQ"></h2>
@@ -403,6 +412,146 @@ const P = __DATA__;
 const REG = __REGIONS__;
 // 0lat 1lon 2name 3type 4addr 5hours 6acc 7diaper 8h24 9om 10cm 11md 12fd 13agency 14phone 15bell 16cctv 17mt 18mu 19ft 20sido 21date 22id 23dup(0/1sec/2prim/3sim) 24dupN
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= i18n (§4.4) — UI chrome only; facility data (name/addr/agency/hours) stays Korean ================= */
+const I18N = { ko:{
+  introTitle:'대한민국<br>화장실 <em>아틀라스</em>',
+  introSub:'화장실이 급한 순간은 누구에게나 옵니다 — 어떤 이에게는 매일.<br>장애인·IBD·장루 커뮤니티를 위해, 현장 검증과 함께 만드는 지도입니다.',
+  statFac:'시설 FACILITIES', statAcc:'장애인 접근 ACCESSIBLE', statProv:'시·도 PROVINCES',
+  enterBtn:'지도 열기 →',
+  introFoot:'데이터: 행정안전부 공중화장실정보 · 서울열린데이터광장 · Kakao Maps',
+  fontBtn:'가+', fontBtnTitle:'큰 글씨', fontBtnAria:'글자 크기 전환',
+  expBtnTitle:'확인기록 CSV 내보내기', expBtnAria:'확인기록 내보내기',
+  h1Title:'화장실 아틀라스',
+  urgentIdle:'지금 급해요 — 가까운 화장실', urgentLocating:'내 위치 확인 중…',
+  urgentOn:'긴급 모드 — 가까운 순 · 해제하려면 탭', urgentFail:'위치를 가져올 수 없습니다 — 다시 시도',
+  cardBtn:'동행<br>카드', searchPh:'이름·주소 검색 · Search',
+  selSidoAria:'시·도 선택', selSggAria:'시·군·구 선택', selDongAria:'읍·면·동 선택',
+  selSidoAll:'시·도 전체', selSgg:'시·군·구', selDong:'읍·면·동', selSggAll:'시·군·구 전체', selDongAll:'읍·면·동 전체',
+  langHint:'',
+  chipAcc:'장애인 화장실', chipOpen:'지금 개방', chipH24:'24시간', chipBaby:'기저귀교환대', chipReverify:'재확인 필요',
+  typePub:'공중', typeOpen:'개방 (민간)', typeTmp:'간이·이동',
+  sideToggleMap:'지도 보기', sideToggleList:'목록 보기',
+  scount:(vis,total,hh,mm)=>'화면 내 <b>'+vis+'</b>곳 · 조건일치 전국 '+total+'곳 · '+hh+':'+mm+' 기준',
+  emptyTitle:'이 화면에는 시설이 없습니다', emptyBody:'지도를 이동하거나 필터를 완화해 보세요.',
+  moreNote:n=>'지도를 확대하면 더 정확한 목록이 표시됩니다 · '+n+'곳 더',
+  stOpen:'개방 중', stClosed:'닫힘', walk:n=>'도보 '+n+'분',
+  tbPub:'공중', tbOpen:'개방', tbTmp:t=>t.slice(0,2),
+  dupTag:'중복 의심',
+  dupNotePrimary:n=>'동일 기록 '+n+'건이 통합 표시되었습니다 (정부 데이터 중복)',
+  dupNoteSimilar:n=>'같은 주소에 유사한 기록이 '+n+'건 더 있습니다 — 별도 시설인지 현장 확인이 필요합니다',
+  legendAcc:'장애인 접근 가능', legendGeneral:'일반 시설', legendDense:'밀집 지역 — 클릭해 확대',
+  tagAcc:'장애인용', tagNoAcc:'비장애인만', tag24h:'24시간',
+  cType:'유형', cAddr:'주소', cHours:'개방시간', cFixtures:'시설 정보',
+  cFixturesVal:(mt,mu,ft)=>'남성 대변기 '+(mt<0?'?':mt)+' · 소변기 '+(mu<0?'?':mu)+' / 여성 대변기 '+(ft<0?'?':ft),
+  cAccStalls:'장애인 대변기', cAccStallsVal:(m,f)=>'남 '+(m<0?'?':m)+' · 여 '+(f<0?'?':f),
+  cAgency:'관리기관', cDataAsOf:'데이터 기준일', kakaoLink:'카카오맵 길찾기',
+  amBaby:'기저귀교환대', amBell:'비상벨', amCctv:'CCTV',
+  medDesc:{A:'A — 법정 기본 충족: 별도 장애인화장실',AA:'AA — 기본 이상: 현장 확인된 진입·사용 편의',AAA:'AAA — 사전 계획 없이 이용 가능 · 90일 내 현장 확인'},
+  gradeNotYet:' · 아직 현장 확인 전',
+  negNote:'현장 확인에서 정보 불일치가 보고되었습니다 — 재확인 전까지 이 표시는 유지됩니다',
+  vbNeg:'✗ 불일치 보고', vbGoldToday:'✓ 현장 확인 오늘', vbGoldDays:n=>'✓ 현장 확인 '+n+'일 전',
+  vbStd:n=>'✓ 확인 '+n+'개월 전', vbStale:'재확인 필요',
+  verifyQ:'이 정보가 맞나요?', wizardStart:'📋 단계별 현장 확인', vYes:'예', vNo:'아니요',
+  vDoneAt:(ts,nick)=>'✓ 현장 확인됨 · '+ts+(nick?' · '+nick:''),
+  featHint:'현장에서 확인한 시설 특징 (해당 시 탭)',
+  feats:{uni:'별도 장애인화장실',sink:'칸 안 세면대',shelf:'선반·옷걸이',warm:'온수',bidet:'비데',adult:'성인용 교환대',
+    fist:'주먹 문열기',bin:'남자 장애인칸 휴지통',touchless:'터치리스 설비',occup:'사용중 표시'},
+  commFeatLabel:'커뮤니티 확인 시설:', reverifyTag:' (재확인 필요)',
+  wizAria:'단계별 현장 확인', closeAria:'닫기', wizBackAria:'이전 질문', wizBack:'← 이전',
+  wizStage:{'찾기':'찾기','진입':'진입','사용':'사용','관리':'관리','완료':'완료'},
+  wq__exists:'이 화장실이 실제로 있고,\n이용할 수 있나요?', wh__exists:'없어졌거나 폐쇄된 경우 "아니요"를 눌러 주세요',
+  wq_uni:'별도 장애인화장실이 있나요?', wh_uni:'별도 구획된 장애인 전용 칸 또는 가족화장실',
+  wq_fist:'주먹을 쥔 채로도\n문을 열 수 있나요?', wh_fist:'레버형 손잡이·자동문 등 — 손을 펴지 않고 여는 closed-fist 테스트',
+  wq_sink:'장애인 칸 안에\n세면대가 있나요?', wh_sink:'',
+  wq_shelf:'선반이 있나요?', wh_shelf:'플립다운 선반, 물건을 둘 수 있는 턱 포함',
+  wq_warm:'온수가 나오나요?', wh_warm:'',
+  wq_bidet:'비데가 있나요?', wh_bidet:'',
+  wq_adult:'성인용 교환대가 있나요?', wh_adult:'성인이 누울 수 있는 케어 벤치·교환대',
+  wq_bin:'남자 장애인 칸 안에\n휴지통이 있나요?', wh_bin:'장루용품 처리에 꼭 필요합니다',
+  wq_touchless:'터치리스 설비가 있나요?', wh_touchless:'센서 수전·자동 물내림·자동문',
+  wq_occup:'사용중 표시가 있나요?', wh_occup:'칸 밖에서 사용 여부를 알 수 있는 표시등·표지',
+  wq__nick:'확인해 주셔서 감사합니다!', wh__nick:'닉네임을 남기면 확인 기록 CSV 내보내기에 함께 저장됩니다 (선택)',
+  wizNickPh:'확인자 닉네임 (선택)', wizSave:'확인 기록 저장', wizSkip:'잘 모르겠어요 — 건너뛰기',
+  ecNamePh:'이름 (선택 — 카드에 표시됩니다)', loadingMap:'지도를 불러오는 중…', myLoc:'내 위치'
+}, en:{
+  introTitle:'Republic of Korea<br><em>Restroom</em> Atlas',
+  introSub:'Everyone has an urgent moment — for some, it\'s daily.<br>A map built with field verification, for the disability, IBD, and ostomy communities.',
+  statFac:'FACILITIES', statAcc:'ACCESSIBLE', statProv:'PROVINCES',
+  enterBtn:'Open Map →',
+  introFoot:'Data: Ministry of the Interior public restroom data · Seoul Open Data Plaza · Kakao Maps',
+  fontBtn:'A+', fontBtnTitle:'Large text', fontBtnAria:'Toggle text size',
+  expBtnTitle:'Export verifications as CSV', expBtnAria:'Export verifications',
+  h1Title:'Restroom Atlas',
+  urgentIdle:'Urgent — nearest restroom', urgentLocating:'Getting your location…',
+  urgentOn:'Urgent mode — nearest first · tap to turn off', urgentFail:'Could not get your location — try again',
+  cardBtn:'Access<br>Card', searchPh:'Search name/address',
+  selSidoAria:'Select province', selSggAria:'Select district', selDongAria:'Select neighborhood',
+  selSidoAll:'All provinces', selSgg:'District', selDong:'Neighborhood', selSggAll:'All districts', selDongAll:'All neighborhoods',
+  langHint:'지도 표기는 한국어입니다 · Map labels are shown in Korean',
+  chipAcc:'Accessible', chipOpen:'Open now', chipH24:'24 hours', chipBaby:'Baby change', chipReverify:'Needs re-check',
+  typePub:'Public', typeOpen:'Open (private)', typeTmp:'Temp/mobile',
+  sideToggleMap:'View map', sideToggleList:'View list',
+  scount:(vis,total,hh,mm)=>vis+' in view · '+total+' match nationwide · as of '+hh+':'+mm,
+  emptyTitle:'No facilities in this view', emptyBody:'Try moving the map or relaxing filters.',
+  moreNote:n=>'Zoom in for a more precise list · '+n+' more',
+  stOpen:'Open', stClosed:'Closed', walk:n=>n+' min walk',
+  tbPub:'Public', tbOpen:'Open', tbTmp:t=>(t==='간이화장실'?'Temp':'Mobile'),
+  dupTag:'Possible duplicate',
+  dupNotePrimary:n=>n+' identical government records merged into this listing',
+  dupNoteSimilar:n=>n+' similar record(s) at this address — field verification needed to confirm separate facilities',
+  legendAcc:'Accessible', legendGeneral:'General facility', legendDense:'Dense area — click to zoom in',
+  tagAcc:'Accessible', tagNoAcc:'Not accessible', tag24h:'24 hours',
+  cType:'Type', cAddr:'Address', cHours:'Hours', cFixtures:'Fixtures',
+  cFixturesVal:(mt,mu,ft)=>'Men '+(mt<0?'?':mt)+' toilets · '+(mu<0?'?':mu)+' urinals / Women '+(ft<0?'?':ft)+' toilets',
+  cAccStalls:'Accessible stalls', cAccStallsVal:(m,f)=>'Men '+(m<0?'?':m)+' · Women '+(f<0?'?':f),
+  cAgency:'Operator', cDataAsOf:'Data as of', kakaoLink:'KakaoMap directions',
+  amBaby:'Baby change', amBell:'Emergency bell', amCctv:'CCTV',
+  medDesc:{A:'A — meets legal basics: separate accessible restroom',AA:'AA — exceeds basics: field-verified entry & use comforts',AAA:'AAA — usable without prior planning · field-verified within 90 days'},
+  gradeNotYet:' · not yet field-verified',
+  negNote:'A field check reported this information doesn\'t match — shown until re-verified',
+  vbNeg:'✗ Discrepancy reported', vbGoldToday:'✓ Verified today', vbGoldDays:n=>'✓ Verified '+n+'d ago',
+  vbStd:n=>'✓ Verified '+n+'mo ago', vbStale:'Needs re-check',
+  verifyQ:'Is this information correct?', wizardStart:'📋 Step-by-step field check', vYes:'Yes', vNo:'No',
+  vDoneAt:(ts,nick)=>'✓ Field-verified · '+ts+(nick?' · '+nick:''),
+  featHint:'Facility features confirmed in person (tap if present)',
+  feats:{uni:'Separate accessible restroom',sink:'Sink inside stall',shelf:'Shelf/hooks',warm:'Hot water',bidet:'Bidet',adult:'Adult changing table',
+    fist:'Closed-fist door test',bin:'Bin in men\'s accessible stall',touchless:'Touchless fixtures',occup:'Occupancy indicator'},
+  commFeatLabel:'Community-confirmed features:', reverifyTag:' (needs re-check)',
+  wizAria:'Step-by-step field check', closeAria:'Close', wizBackAria:'Previous question', wizBack:'← Back',
+  wizStage:{'찾기':'Find','진입':'Entry','사용':'Use','관리':'Upkeep','완료':'Done'},
+  wq__exists:'Does this restroom actually exist,\nand is it usable?', wh__exists:'Tap "No" if it\'s gone or permanently closed',
+  wq_uni:'Is there a separate accessible restroom?', wh_uni:'A dedicated accessible stall or family restroom',
+  wq_fist:'Can you open the door\nwith a closed fist?', wh_fist:'Lever handles, auto-doors, etc. — the closed-fist test',
+  wq_sink:'Is there a sink\ninside the accessible stall?', wh_sink:'',
+  wq_shelf:'Is there a shelf?', wh_shelf:'Flip-down shelf or ledge to place items',
+  wq_warm:'Is there hot water?', wh_warm:'',
+  wq_bidet:'Is there a bidet?', wh_bidet:'',
+  wq_adult:'Is there an adult changing table?', wh_adult:'A care bench/table an adult can lie on',
+  wq_bin:'Is there a trash bin inside\nthe men\'s accessible stall?', wh_bin:'Essential for ostomy supply disposal',
+  wq_touchless:'Are the fixtures touchless?', wh_touchless:'Sensor faucet, auto-flush, auto-door',
+  wq_occup:'Is there an occupancy indicator?', wh_occup:'A sign/light visible from outside the stall',
+  wq__nick:'Thanks for checking!', wh__nick:'Add a nickname to have it saved with your CSV export (optional)',
+  wizNickPh:'Verifier nickname (optional)', wizSave:'Save verification', wizSkip:'Not sure — skip',
+  ecNamePh:'Name (optional — shown on the card)', loadingMap:'Loading map…', myLoc:'My location'
+}};
+let lang = localStorage.getItem('ktm_lang') || (navigator.language && navigator.language.toLowerCase().startsWith('en') ? 'en' : 'ko');
+const T = k => I18N[lang][k];
+function applyLang(){
+  document.documentElement.classList.toggle('lang-en', lang==='en');
+  document.documentElement.lang = lang==='en' ? 'en' : 'ko';
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const v = T(el.dataset.i); if(v===undefined) return;
+    if(el.tagName==='H1'&&el.id==='introTitle') el.innerHTML=v; else el.innerHTML=v;
+  });
+  document.querySelectorAll('[data-i-title]').forEach(el=>el.title=T(el.dataset.iTitle));
+  document.querySelectorAll('[data-i-aria]').forEach(el=>el.setAttribute('aria-label',T(el.dataset.iAria)));
+  document.querySelectorAll('[data-i-placeholder]').forEach(el=>el.placeholder=T(el.dataset.iPlaceholder));
+  const lb=document.getElementById('langBtn'); if(lb) lb.textContent = lang==='ko'?'EN':'한국어';
+  const sideHid = document.getElementById('side') && document.getElementById('side').classList.contains('hid');
+  const st=document.getElementById('sideToggle'); if(st) st.textContent = sideHid?T('sideToggleList'):T('sideToggleMap');
+}
+applyLang();
 
 /* ================= aurora shader ================= */
 let auroraRAF = null;
@@ -531,12 +680,15 @@ function init(){
     s0:new kakao.maps.MarkerImage(pinSvg('#22354e',ICON_WC,true),new kakao.maps.Size(30,40),opt)
   };
   kakao.maps.event.addListener(map,'idle',render);
-  document.getElementById('legend').innerHTML =
-    '<img src="'+pinSvg('#2c8c72',ICON_WHEEL)+'"> 장애인 접근 가능<br>'
-    + '<img src="'+pinSvg('#22354e',ICON_WC)+'"> 일반 시설<br>'
-    + '<span class="lc" style="background:#2c8c72"></span>밀집 지역 — 클릭해 확대';
+  renderLegend();
   render();
   if(pendingEnter) dismissIntro();
+}
+function renderLegend(){
+  document.getElementById('legend').innerHTML =
+    '<img src="'+pinSvg('#2c8c72',ICON_WHEEL)+'"> '+T('legendAcc')+'<br>'
+    + '<img src="'+pinSvg('#22354e',ICON_WC)+'"> '+T('legendGeneral')+'<br>'
+    + '<span class="lc" style="background:#2c8c72"></span>'+T('legendDense');
 }
 function clearPins(){
   for(const k in markerByIdx) markerByIdx[k].setMap(null);
@@ -551,9 +703,9 @@ function sq(on,inner){return '<span class="sq '+(on?'':'off')+'">'+inner+'</span
 function svg(p){return '<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>';}
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function tbadge(t){
-  if(t==='공중화장실')return '<span class="tbadge tb-pub">공중</span>';
-  if(t==='개방화장실')return '<span class="tbadge tb-open">개방</span>';
-  if(t==='간이화장실'||t==='이동화장실')return '<span class="tbadge tb-tmp">'+t.slice(0,2)+'</span>';
+  if(t==='공중화장실')return '<span class="tbadge tb-pub">'+T('tbPub')+'</span>';
+  if(t==='개방화장실')return '<span class="tbadge tb-open">'+T('tbOpen')+'</span>';
+  if(t==='간이화장실'||t==='이동화장실')return '<span class="tbadge tb-tmp">'+T('tbTmp')(t)+'</span>';
   return '';
 }
 function markerImg(i){ return imgs[(i===selIdx?'s':'p')+(P[i][6]===1?1:0)]; }
@@ -605,11 +757,10 @@ function render(){
 
   const hh=new Date();
   document.getElementById('scount').innerHTML =
-    '화면 내 <b>'+vis.length.toLocaleString()+'</b>곳 · 조건일치 전국 '+total.toLocaleString()+'곳'
-    + ' · '+String(hh.getHours()).padStart(2,'0')+':'+String(hh.getMinutes()).padStart(2,'0')+' 기준';
+    T('scount')(vis.length.toLocaleString(), total.toLocaleString(), String(hh.getHours()).padStart(2,'0'), String(hh.getMinutes()).padStart(2,'0'));
   const listEl=document.getElementById('list');
   if (!vis.length){
-    listEl.innerHTML = '<div class="emptyNote"><b>이 화면에는 시설이 없습니다</b>지도를 이동하거나 필터를 완화해 보세요.</div>';
+    listEl.innerHTML = '<div class="emptyNote"><b>'+T('emptyTitle')+'</b>'+T('emptyBody')+'</div>';
     lastLv=lv;
     return;
   }
@@ -617,15 +768,15 @@ function render(){
   const anim = sig!==lastSig; lastSig = sig;
   listEl.innerHTML = vis.slice(0,MAX_LIST).map(([d,i],ord)=>{
     const p=P[i],o=isOpen(p);
-    const st=o===2?'':(o===1?'<span class="st o"><span class="dot"></span>개방 중</span>':'<span class="st c"><span class="dot"></span>닫힘</span>');
+    const st=o===2?'':(o===1?'<span class="st o"><span class="dot"></span>'+T('stOpen')+'</span>':'<span class="st c"><span class="dot"></span>'+T('stClosed')+'</span>');
     return '<div class="item '+(i===selIdx?'sel':'')+'" data-i="'+i+'" style="'+(anim?'--i:'+Math.min(ord,14):'animation:none')+'">'
-      + '<span class="dist">'+fmtD(d)+((urgent&&myLoc)?' · <span class="walk">도보 '+Math.max(1,Math.ceil(d/67))+'분</span>':'')+'</span>'
-      + '<div class="nm">'+esc(p[2])+medHtml(grade(p))+(p[23]===3?'<span class="dupTag">중복 의심</span>':'')+'</div>'
+      + '<span class="dist">'+fmtD(d)+((urgent&&myLoc)?' · <span class="walk">'+T('walk')(Math.max(1,Math.ceil(d/67)))+'</span>':'')+'</span>'
+      + '<div class="nm">'+esc(p[2])+medHtml(grade(p))+(p[23]===3?'<span class="dupTag">'+T('dupTag')+'</span>':'')+'</div>'
       + '<div class="ad">'+esc(p[4])+'</div>'
       + '<div style="display:flex;align-items:center;flex-wrap:wrap;row-gap:4px">'+sq(p[6]===1,svg(ICON_WHEEL))+sq(p[17]>0||p[18]>0,svg(ICON_MAN))+sq(p[19]>0,svg(ICON_WOMAN))+sq(p[8]===1,'<span>24h</span>')+tbadge(p[3])+vbadgeHtml(p)+'</div>'
-      + '<div class="openln"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">'+(esc(p[5])||'개방시간 미상')+'</span>'+st+'</div>'
+      + '<div class="openln"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">'+(esc(p[5])||'—')+'</span>'+st+'</div>'
       + '</div>';
-  }).join('')+(vis.length>MAX_LIST?'<div class="moreNote">지도를 확대하면 더 정확한 목록이 표시됩니다 · '+(vis.length-MAX_LIST).toLocaleString()+'곳 더</div>':'');
+  }).join('')+(vis.length>MAX_LIST?'<div class="moreNote">'+T('moreNote')((vis.length-MAX_LIST).toLocaleString())+'</div>':'');
   listEl.querySelectorAll('.item[data-i]').forEach(el=>{
     el.onclick=()=>select(+el.dataset.i,true);
     el.tabIndex=0; el.setAttribute('role','button');
@@ -645,7 +796,7 @@ function select(i,pan){
   card(p);
   document.querySelectorAll('.item').forEach(el=>el.classList.toggle('sel',el.dataset.i==i));
   if(innerWidth<=768){document.getElementById('side').classList.add('hid');
-    document.getElementById('sideToggle').textContent='목록 보기';}
+    document.getElementById('sideToggle').textContent=T('sideToggleList');}
 }
 function am(on,label){const c=on===1?'yes':(on===0?'no':'unk');const g=on===1?'✓ ':(on===0?'✗ ':'? ');return '<span class="am '+c+'">'+g+label+'</span>';}
 function getV(){try{return JSON.parse(localStorage.getItem('ktm_verif')||'{}');}catch(e){return {};}}
@@ -654,7 +805,6 @@ function saveV(V){localStorage.setItem('ktm_verif',JSON.stringify(V));VCACHE=V;}
 const FEATS=[['uni','별도 장애인화장실'],['sink','칸 안 세면대'],['shelf','선반·옷걸이'],['warm','온수'],['bidet','비데'],['adult','성인용 교환대']];
 const FEATS2=[['fist','주먹 문열기'],['bin','남자 장애인칸 휴지통'],['touchless','터치리스 설비'],['occup','사용중 표시']]; /* append-only: 기존 6개 뒤에만 추가 */
 const ALLFEATS=FEATS.concat(FEATS2);
-const FEATL=Object.fromEntries(ALLFEATS);
 /* 속성별 반감기 (§4.3): 물리적 2-3년 · 운영성 ~90일 — 유효기간 = 반감기 × 2 */
 const PHYS=new Set(['uni','sink','shelf','adult','fist','bin']);
 const DAY=86400000, PHYS_VALID=913, OPER_VALID=180;
@@ -667,7 +817,6 @@ function fnHas(v,k){return !!(v&&v.fn&&v.fn[k]);} /* 부정 확인(없음) — �
    AA = 기본 이상 (1년 내 확인: 주먹 문열기 + 칸 안 세면대/선반 중 1)
    AAA = 사전 계획 없이 이용 가능 (90일 내 확인: 진입+사용 전부 + 운영 편의 2개 이상)
    종합 등급이며 개별 신체 조건은 페르소나 아이콘·상세 표로 병기 (몸이 다르면 점수도 다르다) */
-const MEDDESC={A:'A — 법정 기본 충족: 별도 장애인화장실',AA:'AA — 기본 이상: 현장 확인된 진입·사용 편의',AAA:'AAA — 사전 계획 없이 이용 가능 · 90일 내 현장 확인'};
 function grade(p){
   const v=VCACHE[p[22]];
   if(v&&v.v===0) return {tier:'',neg:true,age:ageDays(v.t)};
@@ -686,26 +835,26 @@ function grade(p){
 }
 function medHtml(g){
   if(!g||g.neg||!g.tier) return '';
-  return '<span class="med med-'+g.tier.toLowerCase()+'" title="'+MEDDESC[g.tier]+'">'+g.tier+'</span>';
+  return '<span class="med med-'+g.tier.toLowerCase()+'" title="'+T('medDesc')[g.tier]+'">'+g.tier+'</span>';
 }
 /* 현장 확인 badge — gold ≤90일 · 표준 ≤1년 · 이후 "재확인 필요". 부정 보고는 fade 없음 */
 function vbadgeHtml(p){
   const v=VCACHE[p[22]]; if(!v) return '';
-  if(v.v===0) return '<span class="vbadge neg">✗ 불일치 보고</span>';
+  if(v.v===0) return '<span class="vbadge neg">'+T('vbNeg')+'</span>';
   const a=ageDays(v.t);
-  if(a<=90) return '<span class="vbadge gold">✓ 현장 확인 '+(a===0?'오늘':a+'일 전')+'</span>';
-  if(a<=365) return '<span class="vbadge std">✓ 확인 '+Math.round(a/30)+'개월 전</span>';
-  return '<span class="vbadge stale">재확인 필요</span>';
+  if(a<=90) return '<span class="vbadge gold">'+(a===0?T('vbGoldToday'):T('vbGoldDays')(a))+'</span>';
+  if(a<=365) return '<span class="vbadge std">'+T('vbStd')(Math.round(a/30))+'</span>';
+  return '<span class="vbadge stale">'+T('vbStale')+'</span>';
 }
 function renderVerify(p){
   const V=getV(),v=V[p[22]],f=(v&&v.f)||{};
   const b=document.getElementById('vbx');
-  b.innerHTML='<b>이 정보가 맞나요?</b><br>'
-    +'<button id="wstart" style="border-color:var(--gold);color:var(--gold-deep);font-weight:700">📋 단계별 현장 확인</button>'
-    +'<button id="vy" class="'+(v&&v.v===1?'sel':'')+'">예</button><button id="vn" class="'+(v&&v.v===0?'sel':'')+'">아니요</button>'
-    +(v&&v.v!==undefined&&v.v!==null?'<div class="vdone">✓ 현장 확인됨 · '+v.t.slice(0,16).replace('T',' ')+(v.nick?' · '+esc(v.nick):'')+'</div>':'')
-    +'<div style="margin-top:10px;font-weight:600;font-size:12px;color:var(--ink-3)">현장에서 확인한 시설 특징 (해당 시 탭)</div>'
-    +'<div class="featRow">'+ALLFEATS.map(([k,l])=>'<span class="feat '+(f[k]?'on':'')+'" data-f="'+k+'">'+(f[k]?'✓ ':'')+l+'</span>').join('')+'</div>';
+  b.innerHTML='<b>'+T('verifyQ')+'</b><br>'
+    +'<button id="wstart" style="border-color:var(--gold);color:var(--gold-deep);font-weight:700">'+T('wizardStart')+'</button>'
+    +'<button id="vy" class="'+(v&&v.v===1?'sel':'')+'">'+T('vYes')+'</button><button id="vn" class="'+(v&&v.v===0?'sel':'')+'">'+T('vNo')+'</button>'
+    +(v&&v.v!==undefined&&v.v!==null?'<div class="vdone">'+T('vDoneAt')(v.t.slice(0,16).replace('T',' '), v.nick?esc(v.nick):'')+'</div>':'')
+    +'<div style="margin-top:10px;font-weight:600;font-size:12px;color:var(--ink-3)">'+T('featHint')+'</div>'
+    +'<div class="featRow">'+ALLFEATS.map(([k])=>'<span class="feat '+(f[k]?'on':'')+'" data-f="'+k+'">'+(f[k]?'✓ ':'')+T('feats')[k]+'</span>').join('')+'</div>';
   const save=(val,feat)=>{
     const V2=getV(); const cur=V2[p[22]]||{n:p[2],f:{}};
     if(val!==undefined) cur.v=val;
@@ -726,36 +875,37 @@ function renderCommFeat(p){
   if(!el) return;
   if(!v){ el.innerHTML=''; return; }
   const parts=[];
-  ALLFEATS.forEach(([k,l])=>{
+  ALLFEATS.forEach(([k])=>{
+    const l=T('feats')[k];
     if(attrLive(v,k)) parts.push('✓ '+l);
-    else if(attrStale(v,k)) parts.push('<span style="opacity:.55">✓ '+l+' <em style="font-style:normal;font-size:10px">(재확인 필요)</em></span>');
+    else if(attrStale(v,k)) parts.push('<span style="opacity:.55">✓ '+l+' <em style="font-style:normal;font-size:10px">'+T('reverifyTag')+'</em></span>');
     else if(fnHas(v,k)) parts.push('<span style="color:#b23a28">✗ '+l+'</span>');
   });
-  el.innerHTML = parts.length?'<b>커뮤니티 확인 시설:</b> '+parts.join(' · '):'';
+  el.innerHTML = parts.length?'<b>'+T('commFeatLabel')+'</b> '+parts.join(' · '):'';
 }
 function card(p){
   const el=document.getElementById('card');
-  const acc=p[6]===1?'<span class="tag" style="background:#14544a">장애인용</span>':'<span class="tag" style="background:#566070">비장애인만</span>';
+  const acc=p[6]===1?'<span class="tag" style="background:#14544a">'+T('tagAcc')+'</span>':'<span class="tag" style="background:#566070">'+T('tagNoAcc')+'</span>';
   const g=grade(p);
   el.innerHTML='<button class="x" onclick="this.parentNode.classList.remove(\'in\');this.parentNode.style.display=\'none\'">✕</button>'
     + '<h2>'+esc(p[2])+'</h2>'
-    + '<div style="margin-bottom:8px">'+acc+' '+(p[8]?'<span class="tag" style="background:#8f6d24">24시간</span>':'')+'</div>'
+    + '<div style="margin-bottom:8px">'+acc+' '+(p[8]?'<span class="tag" style="background:#8f6d24">'+T('tag24h')+'</span>':'')+'</div>'
     + '<div style="margin:2px 0 6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">'+medHtml(g)+vbadgeHtml(p)+'</div>'
-    + (g&&g.tier?'<div style="font-size:11.5px;color:var(--ink-3);margin-bottom:6px">'+MEDDESC[g.tier]+(g.tier==='A'&&!g.verified?' · 아직 현장 확인 전':'')+'</div>':'')
-    + (g&&g.neg?'<div class="dupNote" style="color:#b23a28;border-color:rgba(201,65,46,.5);background:rgba(201,65,46,.07)">현장 확인에서 정보 불일치가 보고되었습니다 — 재확인 전까지 이 표시는 유지됩니다</div>':'')
+    + (g&&g.tier?'<div style="font-size:11.5px;color:var(--ink-3);margin-bottom:6px">'+T('medDesc')[g.tier]+(g.tier==='A'&&!g.verified?T('gradeNotYet'):'')+'</div>':'')
+    + (g&&g.neg?'<div class="dupNote" style="color:#b23a28;border-color:rgba(201,65,46,.5);background:rgba(201,65,46,.07)">'+T('negNote')+'</div>':'')
     + '<table>'
-    + '<tr><td>유형</td><td>'+(esc(p[3])||'—')+'</td></tr>'
-    + '<tr><td>주소</td><td>'+(esc(p[4])||'—')+'</td></tr>'
-    + '<tr><td>개방시간</td><td>'+(esc(p[5])||'—')+'</td></tr>'
-    + '<tr><td>시설 정보</td><td>남성 대변기 '+(p[17]<0?'?':p[17])+' · 소변기 '+(p[18]<0?'?':p[18])+' / 여성 대변기 '+(p[19]<0?'?':p[19])+'</td></tr>'
-    + '<tr><td>장애인 대변기</td><td>남 '+(p[11]<0?'?':p[11])+' · 여 '+(p[12]<0?'?':p[12])+'</td></tr>'
-    + '<tr><td>관리기관</td><td>'+(esc(p[13])||'—')+'</td></tr>'
-    + '<tr><td>데이터 기준일</td><td>'+(esc(p[21])||'—')+'</td></tr></table>'
-    + '<div class="amrow">'+am(p[7],'기저귀교환대')+am(p[15],'비상벨')+am(p[16],'CCTV')+'</div>'
-    + (p[23]===2?'<div class="dupNote">동일 기록 '+p[24]+'건이 통합 표시되었습니다 (정부 데이터 중복)</div>':'')
-    + (p[23]===3?'<div class="dupNote">같은 주소에 유사한 기록이 '+(p[24]-1)+'건 더 있습니다 — 별도 시설인지 현장 확인이 필요합니다</div>':'')
+    + '<tr><td>'+T('cType')+'</td><td>'+(esc(p[3])||'—')+'</td></tr>'
+    + '<tr><td>'+T('cAddr')+'</td><td>'+(esc(p[4])||'—')+'</td></tr>'
+    + '<tr><td>'+T('cHours')+'</td><td>'+(esc(p[5])||'—')+'</td></tr>'
+    + '<tr><td>'+T('cFixtures')+'</td><td>'+T('cFixturesVal')(p[17],p[18],p[19])+'</td></tr>'
+    + '<tr><td>'+T('cAccStalls')+'</td><td>'+T('cAccStallsVal')(p[11],p[12])+'</td></tr>'
+    + '<tr><td>'+T('cAgency')+'</td><td>'+(esc(p[13])||'—')+'</td></tr>'
+    + '<tr><td>'+T('cDataAsOf')+'</td><td>'+(esc(p[21])||'—')+'</td></tr></table>'
+    + '<div class="amrow">'+am(p[7],T('amBaby'))+am(p[15],T('amBell'))+am(p[16],T('amCctv'))+'</div>'
+    + (p[23]===2?'<div class="dupNote">'+T('dupNotePrimary')(p[24])+'</div>':'')
+    + (p[23]===3?'<div class="dupNote">'+T('dupNoteSimilar')(p[24]-1)+'</div>':'')
     + '<div class="commFeat" id="commFeat"></div>'
-    + '<a class="k" target="_blank" href="https://map.kakao.com/link/to/'+encodeURIComponent(p[2])+','+p[0]+','+p[1]+'">카카오맵 길찾기</a>'
+    + '<a class="k" target="_blank" href="https://map.kakao.com/link/to/'+encodeURIComponent(p[2])+','+p[0]+','+p[1]+'">'+T('kakaoLink')+'</a>'
     + '<div class="vbx" id="vbx"></div>';
   el.style.display='block';el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
   renderVerify(p); renderCommFeat(p);
@@ -776,7 +926,7 @@ document.querySelectorAll('.tchip').forEach(ch=>{
 let deb;document.getElementById('q').oninput=e=>{clearTimeout(deb);deb=setTimeout(()=>{query=e.target.value.trim();render();},300);};
 document.getElementById('sideToggle').onclick=()=>{
   const s=document.getElementById('side');s.classList.toggle('hid');
-  document.getElementById('sideToggle').textContent=s.classList.contains('hid')?'목록 보기':'지도 보기';};
+  document.getElementById('sideToggle').textContent=s.classList.contains('hid')?T('sideToggleList'):T('sideToggleMap');};
 let pendingEnter=false;
 function dismissIntro(){
   const intro=document.getElementById('intro');
@@ -787,7 +937,7 @@ function dismissIntro(){
 function tryEnter(){
   if(map){ dismissIntro(); if(innerWidth>768) setTimeout(()=>{const q=document.getElementById('q');if(q)q.focus();},900); }
   else { pendingEnter=true; const b=document.getElementById('enterBtn');
-    if(b){ b.textContent='지도를 불러오는 중…'; b.style.opacity=.75; b.style.pointerEvents='none'; } }
+    if(b){ b.textContent=T('loadingMap'); b.style.opacity=.75; b.style.pointerEvents='none'; } }
 }
 document.getElementById('enterBtn').onclick=tryEnter;
 addEventListener('keydown',e=>{
@@ -796,38 +946,30 @@ addEventListener('keydown',e=>{
 });
 /* ---------- wizard verify flow (§4.3): 한 화면 한 질문 · 찾기→진입→사용→관리 ---------- */
 const WSTEPS=[
- {s:'찾기',k:'_exists',q:'이 화장실이 실제로 있고,\n이용할 수 있나요?',h:'없어졌거나 폐쇄된 경우 "아니요"를 눌러 주세요'},
- {s:'진입',k:'uni',q:'별도 장애인화장실이 있나요?',h:'별도 구획된 장애인 전용 칸 또는 가족화장실'},
- {s:'진입',k:'fist',q:'주먹을 쥔 채로도\n문을 열 수 있나요?',h:'레버형 손잡이·자동문 등 — 손을 펴지 않고 여는 closed-fist 테스트'},
- {s:'사용',k:'sink',q:'장애인 칸 안에\n세면대가 있나요?'},
- {s:'사용',k:'shelf',q:'선반이 있나요?',h:'플립다운 선반, 물건을 둘 수 있는 턱 포함'},
- {s:'사용',k:'warm',q:'온수가 나오나요?'},
- {s:'사용',k:'bidet',q:'비데가 있나요?'},
- {s:'사용',k:'adult',q:'성인용 교환대가 있나요?',h:'성인이 누울 수 있는 케어 벤치·교환대'},
- {s:'사용',k:'bin',q:'남자 장애인 칸 안에\n휴지통이 있나요?',h:'장루용품 처리에 꼭 필요합니다'},
- {s:'관리',k:'touchless',q:'터치리스 설비가 있나요?',h:'센서 수전·자동 물내림·자동문'},
- {s:'관리',k:'occup',q:'사용중 표시가 있나요?',h:'칸 밖에서 사용 여부를 알 수 있는 표시등·표지'},
- {s:'완료',k:'_nick',q:'확인해 주셔서 감사합니다!',h:'닉네임을 남기면 확인 기록 CSV 내보내기에 함께 저장됩니다 (선택)'}
+ {s:'찾기',k:'_exists'}, {s:'진입',k:'uni'}, {s:'진입',k:'fist'},
+ {s:'사용',k:'sink'}, {s:'사용',k:'shelf'}, {s:'사용',k:'warm'}, {s:'사용',k:'bidet'}, {s:'사용',k:'adult'}, {s:'사용',k:'bin'},
+ {s:'관리',k:'touchless'}, {s:'관리',k:'occup'},
+ {s:'완료',k:'_nick'}
 ];
 let wizP=null, wizIx=0, wizAns={};
 function openWizard(p){ wizP=p; wizIx=0; wizAns={}; document.getElementById('wiz').classList.add('open'); wizStep(); }
 function closeWizard(){ document.getElementById('wiz').classList.remove('open'); wizP=null; }
 function wizStep(){
   const st=WSTEPS[wizIx];
-  document.getElementById('wizStage').textContent=st.s;
+  document.getElementById('wizStage').textContent=T('wizStage')[st.s];
   document.getElementById('wizProg').innerHTML=WSTEPS.map((_,i)=>'<i class="'+(i<wizIx?'done':i===wizIx?'cur':'')+'"></i>').join('');
-  document.getElementById('wizQ').innerHTML=esc(st.q).replace(/\n/g,'<br>');
-  document.getElementById('wizHint').textContent=st.h||'';
+  document.getElementById('wizQ').innerHTML=esc(T('wq_'+st.k)).replace(/\n/g,'<br>');
+  document.getElementById('wizHint').textContent=T('wh_'+st.k)||'';
   document.getElementById('wizBack').style.visibility=wizIx>0?'visible':'hidden';
   const bt=document.getElementById('wizBtns');
   if(st.k==='_nick'){
-    bt.innerHTML='<input id="wizNick" placeholder="확인자 닉네임 (선택)" maxlength="20">'
-      +'<button class="wbtn yes" id="wizDone">확인 기록 저장</button>';
+    bt.innerHTML='<input id="wizNick" placeholder="'+T('wizNickPh')+'" maxlength="20">'
+      +'<button class="wbtn yes" id="wizDone">'+T('wizSave')+'</button>';
     document.getElementById('wizNick').value=localStorage.getItem('ktm_nick')||'';
     document.getElementById('wizDone').onclick=finishWizard;
   } else {
-    bt.innerHTML='<button class="wbtn yes">예</button><button class="wbtn no">아니요</button>'
-      +'<button class="wbtn skip">잘 모르겠어요 — 건너뛰기</button>';
+    bt.innerHTML='<button class="wbtn yes">'+T('vYes')+'</button><button class="wbtn no">'+T('vNo')+'</button>'
+      +'<button class="wbtn skip">'+T('wizSkip')+'</button>';
     const [y,n,s]=bt.children;
     y.onclick=()=>wizAnswer(1); n.onclick=()=>wizAnswer(0); s.onclick=()=>wizAnswer(undefined);
   }
@@ -868,22 +1010,22 @@ function setChipUI(){
 urgentBtn.onclick=()=>{
   if(urgent){
     urgent=false; urgentBtn.classList.remove('on');
-    document.getElementById('urgentLabel').textContent='지금 급해요 — 가까운 화장실 찾기';
+    document.getElementById('urgentLabel').textContent=T('urgentIdle');
     if(meOverlay){meOverlay.setMap(null);meOverlay=null;}
     lastSig=''; render(); return;
   }
-  document.getElementById('urgentLabel').textContent='내 위치 확인 중…';
+  document.getElementById('urgentLabel').textContent=T('urgentLocating');
   navigator.geolocation.getCurrentPosition(pos=>{
     myLoc=[pos.coords.latitude,pos.coords.longitude];
     urgent=true; urgentBtn.classList.add('on');
-    document.getElementById('urgentLabel').textContent='긴급 모드 — 가까운 순 · 해제하려면 탭';
+    document.getElementById('urgentLabel').textContent=T('urgentOn');
     filters.openNow=true; setChipUI(); savePrefs();
     if(meOverlay) meOverlay.setMap(null);
-    const el=document.createElement('div'); el.className='meDot'; el.title='내 위치';
+    const el=document.createElement('div'); el.className='meDot'; el.title=T('myLoc');
     meOverlay=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(myLoc[0],myLoc[1]),content:el,yAnchor:.5,xAnchor:.5,map,zIndex:50});
     map.setLevel(5); map.setCenter(new kakao.maps.LatLng(myLoc[0],myLoc[1]));
     lastSig=''; render();
-  },()=>{ document.getElementById('urgentLabel').textContent='위치를 가져올 수 없습니다 — 다시 시도';
+  },()=>{ document.getElementById('urgentLabel').textContent=T('urgentFail');
   },{enableHighAccuracy:true,timeout:8000});
 };
 document.getElementById('expBtn').onclick=()=>{
@@ -912,7 +1054,17 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&ecard.classList.contains('op
 document.getElementById('fontBtn').onclick=()=>{
   const big=document.documentElement.classList.toggle('bigfont');
   localStorage.setItem('ktm_font', big?'big':'normal');
-  document.getElementById('fontBtn').textContent = big?'가−':'가+';
+  document.getElementById('fontBtn').textContent = big?(lang==='ko'?'가−':'A−'):T('fontBtn');
+};
+document.getElementById('langBtn').onclick=()=>{
+  lang = lang==='ko'?'en':'ko';
+  localStorage.setItem('ktm_lang', lang);
+  applyLang();
+  if(document.documentElement.classList.contains('bigfont')) document.getElementById('fontBtn').textContent = lang==='ko'?'가−':'A−';
+  [[selSido,'selSidoAll'],[selSgg,selSgg.disabled?'selSgg':'selSggAll'],[selDong,selDong.disabled?'selDong':'selDongAll']]
+    .forEach(([sel,key])=>{ if(sel.options[0]) sel.options[0].textContent=T(key); });
+  if(map){ lastSig=''; renderLegend(); render(); if(selIdx>=0){ card(P[selIdx]); } }
+  if(document.getElementById('wiz').classList.contains('open')) wizStep();
 };
 
 /* ---------- cascading region navigation ---------- */
@@ -923,23 +1075,23 @@ function fillSel(sel, entries, placeholder){
   sel.disabled = entries.length===0;
 }
 (function(){
-  fillSel(selSido, Object.entries(REG).map(([k,v])=>[k,v.c]), '시·도 전체');
+  fillSel(selSido, Object.entries(REG).map(([k,v])=>[k,v.c]), T('selSidoAll'));
 })();
 function flyTo(c){ if(!map) return; map.setLevel(c[2]); map.setCenter(new kakao.maps.LatLng(c[0],c[1])); }
 selSido.onchange=()=>{
   const sd=selSido.value;
-  selDong.innerHTML='<option value="">읍·면·동</option>'; selDong.disabled=true;
-  if(!sd){ selSgg.innerHTML='<option value="">시·군·구</option>'; selSgg.disabled=true; return; }
+  selDong.innerHTML='<option value="">'+T('selDong')+'</option>'; selDong.disabled=true;
+  if(!sd){ selSgg.innerHTML='<option value="">'+T('selSgg')+'</option>'; selSgg.disabled=true; return; }
   const node=REG[sd];
-  fillSel(selSgg, Object.entries(node.g).map(([k,v])=>[k,v.c]), '시·군·구 전체');
+  fillSel(selSgg, Object.entries(node.g).map(([k,v])=>[k,v.c]), T('selSggAll'));
   flyTo(node.c);
 };
 selSgg.onchange=()=>{
   const sd=selSido.value, sg=selSgg.value;
-  if(!sg){ selDong.innerHTML='<option value="">읍·면·동</option>'; selDong.disabled=true;
+  if(!sg){ selDong.innerHTML='<option value="">'+T('selDong')+'</option>'; selDong.disabled=true;
     if(sd) flyTo(REG[sd].c); return; }
   const g=REG[sd].g[sg];
-  fillSel(selDong, Object.entries(g.d).map(([k,v])=>[k,v]), '읍·면·동 전체');
+  fillSel(selDong, Object.entries(g.d).map(([k,v])=>[k,v]), T('selDongAll'));
   flyTo(g.c);
 };
 selDong.onchange=()=>{
