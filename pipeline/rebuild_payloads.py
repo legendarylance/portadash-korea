@@ -2,8 +2,10 @@
 """Regenerate finder_payload.json (Seoul app) and korea_payload.json (nationwide app)
 from seoul_public_toilets.csv + korea_public_toilets.csv + centroid files.
 Rows with coordinates become precise pins; the rest become dong/sgg bubbles."""
-import csv, json, re
+import csv, json, os, re
 from collections import Counter, defaultdict
+
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # repo root; data files live in data/
 
 H24 = re.compile(r'24\s*시간|상시|항시|연중\s*무휴|24h', re.I)
 RANGE = re.compile(r'(\d{1,2})\s*[:시]\s*(\d{0,2})\s*분?\s*[~∼–\-]\s*(\d{1,2})\s*[:시]\s*(\d{0,2})')
@@ -30,7 +32,7 @@ def gu_of(*ss):
     return ''
 
 # ---------- Seoul finder payload ----------
-sr = list(csv.reader(open('seoul_public_toilets.csv', encoding='utf-8-sig')))
+sr = list(csv.reader(open('data/seoul_public_toilets.csv', encoding='utf-8-sig')))
 six = {c:i for i,c in enumerate(sr[0])}
 def build_common(r, ix):
     hstr = (r[ix['opening_hours']] + ' ' + r[ix['opening_hours_detail']]).strip()
@@ -50,7 +52,7 @@ for r in sr[1:]:
         yn(r[six['diaper_table']]), yn(r[six['emergency_bell']]), yn(r[six['cctv_at_entrance']]),
         h24, om, cm, gu_of(r[six['road_address']], r[six['lot_address']]), r[six['id']],
         num(r[six['male_toilets']]), num(r[six['male_urinals']]), num(r[six['female_toilets']]), r[six['data_reference_date']]])
-json.dump(pts, open('finder_payload.json','w',encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
+json.dump(pts, open('data/finder_payload.json','w',encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
 print('seoul payload:', len(pts), 'precise')
 
 # ---------- Korea payload ----------
@@ -74,9 +76,9 @@ def sgg_of(rest):
     if m.group(2) and sgg.endswith('시'): sgg += m.group(2)
     return sgg
 
-exact = {tuple(k.split('|')): tuple(v) for k,v in json.load(open('dong_exact.json')).items()}
-basem = {tuple(k.split('|')): tuple(v) for k,v in json.load(open('dong_base.json')).items()}
-C = json.load(open('sgg_centroids.json')); P = json.load(open('sido_centroids.json'))
+exact = {tuple(k.split('|')): tuple(v) for k,v in json.load(open('data/dong_exact.json')).items()}
+basem = {tuple(k.split('|')): tuple(v) for k,v in json.load(open('data/dong_base.json')).items()}
+C = json.load(open('data/sgg_centroids.json')); P = json.load(open('data/sido_centroids.json'))
 P['전남광주통합특별시'] = P.get('전라남도', P.get('광주광역시', (34.9, 126.9)))
 Cn = {k.replace(' ',''): v for k,v in C.items()}
 Cs = defaultdict(list)
@@ -110,7 +112,7 @@ def sgg_lookup(sido, sgg):
     if s2 in Cs and len(Cs[s2]) == 1: return Cs[s2][0]
     return P.get(sido)
 
-kr = list(csv.reader(open('korea_public_toilets.csv', encoding='utf-8-sig')))
+kr = list(csv.reader(open('data/korea_public_toilets.csv', encoding='utf-8-sig')))
 kix = {c:i for i,c in enumerate(kr[0])}
 # duplicate flags: 0 none, 1 exact-clone secondary (hide), 2 exact primary (show w/ count), 3 similar suspect
 dupflag = {}
@@ -189,5 +191,5 @@ for i, r in enumerate(kr[1:]):
     others.append(base + [key])
 
 json.dump({'precise': precise, 'others': others, 'regions': regions},
-          open('korea_payload.json','w',encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
+          open('data/korea_payload.json','w',encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
 print('korea payload:', dict(stats), '| regions:', len(regions))

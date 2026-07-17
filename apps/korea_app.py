@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-import json
-pay = json.load(open('korea_payload.json', encoding='utf-8'))
+import json, os
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # repo root
+pay = json.load(open('data/korea_payload.json', encoding='utf-8'))
 payload = json.dumps(pay, ensure_ascii=False, separators=(',',':'))
 
 APP = r'''<!DOCTYPE html>
@@ -292,6 +293,6 @@ refresh();
 </script>
 </body>
 </html>'''
-open('korea_toilet_finder.html','w',encoding='utf-8').write(APP.replace('__DATA__', payload))
+open('apps/korea_toilet_finder.html','w',encoding='utf-8').write(APP.replace('__DATA__', payload))
 import os
 print('written', os.path.getsize('korea_toilet_finder.html')//1024//1024, 'MB')

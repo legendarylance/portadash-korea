@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """Build hierarchical region index (sido > sgg > dong) from korea payload precise rows.
 Centroids = mean of member facility coords; zoom level from coordinate span."""
-import json, re
+import json, os, re
 from collections import defaultdict
 
-pay = json.load(open('korea_payload.json', encoding='utf-8'))
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # repo root; data files live in data/
+pay = json.load(open('data/korea_payload.json', encoding='utf-8'))
 P = pay['precise']
 SIDO_STRIP = ['전남광주통합특별시','서울특별시','부산광역시','대구광역시','인천광역시','광주광역시','대전광역시','울산광역시','세종특별자치시','경기도','강원특별자치도','강원도','충청북도','충청남도','전라북도','전북특별자치도','전라남도','경상북도','경상남도','제주특별자치도','제주도','서을특별시','서울시']
 PAREN = re.compile(r'\(([가-힣0-9]+(?:동|가|읍|면))[0-9가-힣]*\)')

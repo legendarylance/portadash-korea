@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-import json
-pts = json.load(open('finder_payload.json', encoding='utf-8'))
+import json, os
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # repo root
+pts = json.load(open('data/finder_payload.json', encoding='utf-8'))
 payload = json.dumps(pts, ensure_ascii=False, separators=(',',':'))
 
 APP = r'''<!DOCTYPE html>
@@ -159,6 +160,6 @@ boot();
 </script>
 </body>
 </html>'''
-open('seoul_toilet_finder_kakao.html','w',encoding='utf-8').write(APP.replace('__DATA__', payload))
+open('apps/seoul_toilet_finder_kakao.html','w',encoding='utf-8').write(APP.replace('__DATA__', payload))
 import os
 print('written', os.path.getsize('seoul_toilet_finder_kakao.html')//1024, 'KB')
